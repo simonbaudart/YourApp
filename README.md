@@ -126,7 +126,7 @@ d'agents de la Factory existante** (déjà éprouvée) :
 
 | Rôle | Droits |
 |------|--------|
-| **Créateur** (côté client) | Peut formuler des demandes d'évolution par prompt, prévisualiser et **publier (merge)**. |
+| **Créateur** (côté client) | Peut formuler des demandes d'évolution par prompt, prévisualiser et **publier (merge)**. Peut agir sur toutes les branches, y compris celles des autres créateurs. |
 | **Utilisateur** (côté client) | Utilise l'application publiée. Ne peut pas la modifier. |
 | **Superviseur technique** (notre équipe) | Valide les modifications qui introduisent un **ajout technique** (voir 3.6). |
 
@@ -156,10 +156,16 @@ suivantes sont remplies :
 
 #### Changement d'environnement / de branche (MVP)
 
-- Un **sélecteur**, réservé au rôle créateur, liste la production et les
-  environnements de preview des feature branches actives.
-- Le créateur passe de l'un à l'autre directement depuis l'application, sans
-  avoir à connaître les URLs de preview.
+- Un **sélecteur**, réservé au rôle créateur, liste la production et **toutes
+  les feature branches actives**, tous créateurs confondus, avec leur auteur et
+  leur statut.
+- Choisir une branche **redirige vers l'URL de son environnement de preview**
+  (la session SSO est conservée). Chaque preview est autonome.
+- Sur une branche, le **panneau chat est lié à cette demande** : les prompts du
+  créateur **affinent la feature en cours** (nouveaux commits sur la même
+  branche, en repassant par les garde-fous).
+- **Tout créateur peut agir sur n'importe quelle branche** : l'affiner, la
+  publier ou l'abandonner, qu'il en soit l'auteur ou non.
 - Les utilisateurs sans le rôle créateur ne voient que la production.
 
 #### Données en preview et pendant le développement
@@ -336,3 +342,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 9 | 2026-12-03 | Connecteurs en lecture seule, migrations réversibles, notifications in-app, groupes Entra ID |
 | 10 | 2026-12-03 | Token + polling, clé API en secret GitHub, US en Markdown comme audit, pause en attente tech |
 | 11 | 2026-12-03 | Sélecteur d'environnement / de branche pour le créateur (MVP) |
+| 12 | 2026-12-03 | Sélecteur : redirection, toutes les branches, chat lié à la branche, droits partagés |
