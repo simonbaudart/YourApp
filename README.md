@@ -10,6 +10,8 @@ de développement. Chaque itération fait l'objet d'un commit.
 
 🟡 Phase de cadrage fonctionnel — aucune ligne de code produite.
 
+**Client pilote :** le client chez qui la Factory d'agents est déjà déployée.
+
 ## 1. Vision
 
 YourApp est une **application qui s'auto-génère à partir des prompts de ses
@@ -57,6 +59,13 @@ Code) écrit le code, le teste et le livre.
 - Chaque client possède **une seule application** qui grandit au fil des prompts
   (nouveaux modules, écrans, fonctionnalités).
 - Il n'y a pas de catalogue de multiples applications par client.
+- **Démarrage d'un client : template socle.** Toute nouvelle application part
+  d'un dépôt modèle .NET / React déjà prêt : Clean Architecture, SSO Entra ID,
+  layout, panneau chat créateur, CI/CD et environnements de preview. L'agent
+  construit ensuite par-dessus.
+- **Demandes simultanées : oui.** Plusieurs créateurs peuvent lancer des
+  demandes en parallèle ; chaque demande a sa propre feature branch, et l'agent
+  rebase / résout les conflits avant le merge.
 
 ### 3.3 Cycle de vie d'une modification
 
@@ -158,7 +167,12 @@ dépôt de l'application du client :
 - Une modification du schéma de données est un ajout technique (voir 3.6) :
   elle passe par un ADR et une supervision technique.
 
-### 3.11 Types d'applications générées
+### 3.11 Langues
+
+L'application générée et le panneau chat créateur supportent le **français**,
+le **néerlandais** et l'**anglais**.
+
+### 3.12 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
@@ -234,3 +248,4 @@ _À définir._
 | 4 | 2026-12-03 | Couche services, données, isolation, plateforme |
 | 5 | 2026-12-03 | Couche services en lecture seule, stack .NET/React, chat intégré, flux clarification → spec → review |
 | 6 | 2026-12-03 | Suite d'agents, escalade GitHub, SSO Entra ID, clé API client |
+| 7 | 2026-12-03 | Template socle, demandes parallèles, client pilote, langues |
