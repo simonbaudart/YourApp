@@ -296,8 +296,22 @@ précis pour servir de spécification exécutable.
 - La consommation est donc facturée directement au client par Anthropic.
 - La clé est saisie à l'onboarding et stockée en **secret GitHub Actions** du
   dépôt du client ; elle n'est jamais exposée à l'application.
+- **Pas de plafond de dépense côté application** : les limites se règlent dans
+  la console Anthropic du client.
+- **Modèle et effort par agent** : un fichier de configuration dans le dépôt
+  fixe le modèle Claude et le niveau d'effort de chaque agent. Le template
+  fournit des valeurs par défaut.
 
-### 5.6 Plateforme et hébergement
+### 5.6 Sécurité de l'agent
+
+- **Permissions minimales** : le token de l'agent est limité à la branche de la
+  demande. Pas de push sur `main`, pas de modification des workflows GitHub
+  Actions ni de la couche services.
+- **Aucun secret de production** dans le runner de l'agent : uniquement la clé
+  API Claude et les accès en lecture nécessaires, jamais les secrets de
+  déploiement.
+
+### 5.7 Plateforme et hébergement
 
 | Élément | Choix par défaut |
 |---------|------------------|
@@ -305,7 +319,7 @@ précis pour servir de spécification exécutable.
 | Packaging | **Docker** |
 | Hébergement | **Souple, basé sur Azure** par défaut |
 
-### 5.7 Stack de l'application générée
+### 5.8 Stack de l'application générée
 
 | Couche | Technologie |
 |--------|-------------|
@@ -316,15 +330,13 @@ précis pour servir de spécification exécutable.
 
 Points identifiés, à trancher dans les prochaines itérations :
 
-1. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
-   flux en étapes, reprise après échec.
-2. **Clé API Claude du client** : rotation, choix du modèle et du niveau
-   d'effort par agent, plafond de dépense.
-3. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
-   données de prod ou les demandes), secrets accessibles dans le runner,
-   périmètre des permissions de l'agent dans le dépôt.
-4. **Supervision technique** : SLA de l'équipe tech sur les issues et les
+1. **Découpage des runs GitHub Actions** : un workflow par étape ou un seul
+   workflow (comparaison en cours), reprise après échec.
+2. **Supervision technique** : SLA de l'équipe tech sur les issues et les
    reviews d'ADR.
+3. **Sécurité complémentaire** : restriction réseau du runner et traitement des
+   données de prod comme non fiables (anti-injection de prompt) — non retenus
+   pour l'instant, à reconsidérer.
 
 ## Journal des itérations
 
@@ -343,3 +355,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 10 | 2026-12-03 | Token + polling, clé API en secret GitHub, US en Markdown comme audit, pause en attente tech |
 | 11 | 2026-12-03 | Sélecteur d'environnement / de branche pour le créateur (MVP) |
 | 12 | 2026-12-03 | Sélecteur : redirection, toutes les branches, chat lié à la branche, droits partagés |
+| 13 | 2026-12-03 | Modèle par agent, pas de plafond applicatif, sécurité du runner |
