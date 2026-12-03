@@ -40,6 +40,8 @@ Nouvelle demande → En cadrage ⇄ Spec à valider → En réalisation → Prev
 | Transition | Déclencheur | Opérations |
 |------------|-------------|------------|
 | → En cadrage | Créateur : « Nouvelle demande » | Création de l'issue (F05) ; l'agent Analyste démarre dans l'app (F07). |
+| → À cadrer | Agent Analyste (découpage accepté) | Création d'une issue par demande issue du découpage (F07). |
+| À cadrer → En cadrage | Créateur : « Démarrer » | Reprise du cadrage par l'Analyste. |
 | En cadrage → Spec à valider | Agent Analyste | Spec publiée en commentaire de l'issue. |
 | Spec à valider → En cadrage | Créateur : « Demander des changements » | Reprise du dialogue. |
 | Spec à valider → En réalisation | Créateur : « Valider la spec » | Création de la branche `demande/<id>-<slug>`, commit de l'US dans `docs/us/`, **PR brouillon** liée à l'issue, `workflow_dispatch` de **Réalisation**. |

@@ -409,7 +409,7 @@ technique prévue.
 | F04 | [Onboarding d'un client](docs/features/F04-onboarding-client.md) | Procédure manuelle documentée : VM client, runner, reverse proxy, SQL en conteneur, sauvegardes | F01, F02, F03 | ✅ Spécifiée |
 | F05 | [Panneau chat créateur](docs/features/F05-panneau-chat-createur.md) | Panneau latéral, une conversation par demande stockée en issue GitHub, statuts détaillés, cadrage en streaming | F01, F02 | ✅ Spécifiée |
 | F06 | [Orchestration des demandes](docs/features/F06-orchestration-demandes.md) | Machine à états (labels GitHub), workflows, agents sur runners GitHub, 1 relance auto puis « En erreur » | F05 | ✅ Spécifiée |
-| F07 | Phase Cadrage | Agent Analyste **embarqué dans l'app** (Agent SDK TS, streaming) : clarification, US Markdown, validation de la spec | F05 | 🔲 À spécifier |
+| F07 | [Phase Cadrage](docs/features/F07-phase-cadrage.md) | Analyste embarqué (prompt de la Factory), contexte doc + catalogue + écran courant, spec sans jargon, découpage des grosses demandes | F05 | ✅ Spécifiée |
 | F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
@@ -454,3 +454,4 @@ technique prévue.
 | 21 | 2026-12-03 | **Révision de stack** : TypeScript / Next.js, Prisma, schéma SQL par demande, Cadrage dans l'app |
 | 22 | 2026-12-03 | Spec F05 Panneau chat ; publication provisoire + intégration au schéma principal |
 | 23 | 2026-12-03 | Spec F06 Orchestration des demandes |
+| 24 | 2026-12-03 | Spec F07 Phase Cadrage |

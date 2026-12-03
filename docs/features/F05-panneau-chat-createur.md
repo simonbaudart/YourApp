@@ -56,6 +56,7 @@ agit (valider une spec, tester une preview, publier, abandonner).
 
 | Statut | Signification | Action requise du créateur |
 |--------|---------------|----------------------------|
+| **À cadrer** | Demande créée par découpage d'une autre (F07), pas encore commencée | Optionnel (démarrer le cadrage) |
 | **En cadrage** | Dialogue en cours avec l'agent Analyste | Oui (répondre) |
 | **Spec à valider** | La spec est rédigée | Oui (valider / demander des changements) |
 | **En réalisation** | Workflow Réalisation en cours | Non |
