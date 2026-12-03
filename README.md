@@ -353,6 +353,31 @@ Points identifiés, non tranchés à ce stade :
 2. **SLA de l'équipe technique** : à définir après le pilote, sur base des
    délais mesurés.
 
+## 7. Découpage du MVP en features
+
+Le MVP est découpé en features livrables indépendamment. Chaque feature fait
+l'objet d'une spécification complète (objectif, user stories, règles de
+gestion, critères d'acceptation, hors périmètre, dépendances), établie et
+challengée par interview.
+
+| ID | Feature | Résumé | Dépend de | Statut spec |
+|----|---------|--------|-----------|-------------|
+| F01 | Template socle | Dépôt modèle .NET / React en Clean Architecture, i18n FR/NL/EN, Docker, CI | — | 🔲 À spécifier |
+| F02 | Authentification & rôles | SSO Entra ID, rôle créateur via groupe de sécurité | F01 | 🔲 À spécifier |
+| F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur en lecture seule | F01 | 🔲 À spécifier |
+| F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
+| F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
+| F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
+| F07 | Phase Cadrage | Agent Analyste : clarification, US Markdown, validation de la spec | F06 | 🔲 À spécifier |
+| F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
+| F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
+| F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
+| F11 | Publication | Garde-fous, Finaliser, merge, déploiement en production | F09 | 🔲 À spécifier |
+| F12 | Escalade vers l'équipe tech | Issue « service manquant », review d'ADR, mise en pause | F08 | 🔲 À spécifier |
+| F13 | Rollback | Retour à la version précédente (code + schéma) | F11 | 🔲 À spécifier |
+| F14 | Demandes parallèles | Plusieurs branches simultanées, rebase et résolution de conflits | F08, F11 | 🔲 À spécifier |
+| F15 | Configuration & sécurité des agents | Modèle / effort par agent, permissions du token, secrets du runner | F06 | 🔲 À spécifier |
+
 ## Journal des itérations
 
 | # | Date | Sujet |
@@ -372,3 +397,4 @@ Points identifiés, non tranchés à ce stade :
 | 12 | 2026-12-03 | Sélecteur : redirection, toutes les branches, chat lié à la branche, droits partagés |
 | 13 | 2026-12-03 | Modèle par agent, pas de plafond applicatif, sécurité du runner |
 | 14 | 2026-12-03 | Workflows par phase (Cadrage / Réalisation / Publication), pas de SLA en V1 |
+| 15 | 2026-12-03 | Proposition de découpage du MVP en 15 features |
