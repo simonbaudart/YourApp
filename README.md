@@ -183,7 +183,8 @@ suivantes sont remplies :
 ### 3.8 Rollback
 
 - Après publication, **le créateur peut revenir à la version précédente** en un
-  clic depuis le panneau chat.
+  clic depuis le panneau chat *(post-MVP ; en MVP, rollback par l'équipe
+  tech — voir section 7)*.
 - **L'équipe technique** peut également déclencher un rollback.
 - **Migrations réversibles obligatoires** : toute migration de base de données
   fournit un script de retour (down), testé par la CI. Le rollback d'une
@@ -358,13 +359,19 @@ Points identifiés, non tranchés à ce stade :
 Le MVP est découpé en features livrables indépendamment. Chaque feature fait
 l'objet d'une spécification complète (objectif, user stories, règles de
 gestion, critères d'acceptation, hors périmètre, dépendances), établie et
-challengée par interview.
+challengée par interview, dans un **fichier dédié** :
+`docs/features/Fxx-<nom>.md`.
+
+**Critère de succès du MVP** : chez le client pilote, un créateur
+non-technique fait publier **au moins une vraie fonctionnalité métier de bout
+en bout**, sans intervention de notre équipe en dehors de la supervision
+technique prévue.
 
 | ID | Feature | Résumé | Dépend de | Statut spec |
 |----|---------|--------|-----------|-------------|
 | F01 | Template socle | Dépôt modèle .NET / React en Clean Architecture, i18n FR/NL/EN, Docker, CI | — | 🔲 À spécifier |
 | F02 | Authentification & rôles | SSO Entra ID, rôle créateur via groupe de sécurité | F01 | 🔲 À spécifier |
-| F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur en lecture seule | F01 | 🔲 À spécifier |
+| F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur : **base SQL existante** du client, en lecture seule | F01 | 🔲 À spécifier |
 | F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
 | F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
 | F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
@@ -373,10 +380,17 @@ challengée par interview.
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
 | F11 | Publication | Garde-fous, Finaliser, merge, déploiement en production | F09 | 🔲 À spécifier |
-| F12 | Escalade vers l'équipe tech | Issue « service manquant », review d'ADR, mise en pause | F08 | 🔲 À spécifier |
-| F13 | Rollback | Retour à la version précédente (code + schéma) | F11 | 🔲 À spécifier |
+| F12 | Escalade vers l'équipe tech | Issue « service manquant », review d'ADR, mise en pause | F08 | ⏭️ Post-MVP |
+| F13 | Rollback | Retour à la version précédente (code + schéma) | F11 | ⏭️ Post-MVP |
 | F14 | Demandes parallèles | Plusieurs branches simultanées, rebase et résolution de conflits | F08, F11 | 🔲 À spécifier |
 | F15 | Configuration & sécurité des agents | Modèle / effort par agent, permissions du token, secrets du runner | F06 | 🔲 À spécifier |
+
+#### Sortis du MVP (et solution de repli)
+
+| Feature | En MVP à la place |
+|---------|-------------------|
+| **F12 Escalade automatisée** | L'agent **met la demande en pause et le signale dans le chat** (service manquant ou ADR à superviser). L'équipe tech est prévenue **manuellement** ; la supervision d'ADR se fait sur la PR. |
+| **F13 Rollback en 1 clic** | Le rollback est réalisé **par l'équipe tech** (revert + redéploiement, migration down). Pas de bouton côté créateur. |
 
 ## Journal des itérations
 
@@ -398,3 +412,4 @@ challengée par interview.
 | 13 | 2026-12-03 | Modèle par agent, pas de plafond applicatif, sécurité du runner |
 | 14 | 2026-12-03 | Workflows par phase (Cadrage / Réalisation / Publication), pas de SLA en V1 |
 | 15 | 2026-12-03 | Proposition de découpage du MVP en 15 features |
+| 16 | 2026-12-03 | Challenge du découpage : F12/F13 post-MVP, critère de succès, connecteur SQL, specs par fichier |
