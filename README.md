@@ -76,6 +76,16 @@ d'agents de la Factory existante** (déjà éprouvée) :
    branche principale → déploiement en production.
 8. L'historique des versions permet un retour arrière.
 
+#### Suite d'agents (reprise de la Factory existante)
+
+| Agent | Rôle dans le flux |
+|-------|-------------------|
+| **Analyste / PO** | Clarifie la demande avec le créateur, rédige la user story et les critères d'acceptation (étapes 2-3). |
+| **Architecte** | Conçoit la solution, découpe en tâches, rédige un **ADR** si la demande implique un ajout technique. |
+| **Développeur + testeur** | Écrit le code et les tests sur la feature branch (étape 4). |
+| **Reviewer** | Relit le code : qualité, sécurité, conventions (étape 5). |
+| **Finaliser** | Compile la documentation et met à jour les index du dépôt avant le merge. |
+
 ### 3.4 Interface du créateur
 
 - Le créateur formule ses demandes dans un **panneau chat intégré à
@@ -131,14 +141,24 @@ suivantes sont remplies :
   l'agent **crée une demande à destination de l'équipe technique** au lieu de
   l'implémenter lui-même.
 
-### 3.9 Données
+### 3.9 Escalade vers l'équipe technique
+
+Toutes les interactions avec l'équipe technique passent par **GitHub**, sur le
+dépôt de l'application du client :
+
+| Situation | Mécanisme |
+|-----------|-----------|
+| Service / connecteur manquant | **GitHub Issue** créée par l'agent (besoin, contexte, demande d'origine). |
+| ADR à superviser | **Demande de review sur la Pull Request** de la feature branch, adressée à un superviseur technique. |
+
+### 3.10 Données
 
 - Chaque application dispose de sa **propre base de données**, en complément des
   données lues / écrites dans l'ERP et les autres systèmes via les connecteurs.
 - Une modification du schéma de données est un ajout technique (voir 3.6) :
   elle passe par un ADR et une supervision technique.
 
-### 3.10 Types d'applications générées
+### 3.11 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
@@ -172,7 +192,19 @@ précis pour servir de spécification exécutable.
 - **Single-tenant** : chaque client a son propre dépôt, ses propres
   déploiements (production + previews) et sa propre base de données.
 
-### 5.4 Plateforme et hébergement
+### 5.4 Authentification
+
+- Les utilisateurs se connectent via le **SSO Microsoft Entra ID du client**.
+- Les rôles applicatifs (créateur, utilisateur) sont attribués à partir de
+  l'identité Entra ID (mapping à préciser : groupes ou rôles d'application).
+
+### 5.5 Coûts IA
+
+- Les appels à l'API Claude sont faits **sur la souscription Anthropic du
+  client**, via une **clé API fournie par le client**.
+- La consommation est donc facturée directement au client par Anthropic.
+
+### 5.6 Plateforme et hébergement
 
 | Élément | Choix par défaut |
 |---------|------------------|
@@ -180,7 +212,7 @@ précis pour servir de spécification exécutable.
 | Packaging | **Docker** |
 | Hébergement | **Souple, basé sur Azure** par défaut |
 
-### 5.5 Stack de l'application générée
+### 5.7 Stack de l'application générée
 
 | Couche | Technologie |
 |--------|-------------|
@@ -201,3 +233,4 @@ _À définir._
 | 3 | 2026-12-03 | Rôles, garde-fous avant merge, moteur agent, preview |
 | 4 | 2026-12-03 | Couche services, données, isolation, plateforme |
 | 5 | 2026-12-03 | Couche services en lecture seule, stack .NET/React, chat intégré, flux clarification → spec → review |
+| 6 | 2026-12-03 | Suite d'agents, escalade GitHub, SSO Entra ID, clé API client |
