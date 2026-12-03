@@ -60,23 +60,38 @@ Code) écrit le code, le teste et le livre.
 
 ### 3.3 Cycle de vie d'une modification
 
-Chaque demande de l'utilisateur suit un flux de type Git :
+Chaque demande du créateur suit un flux de type Git, orchestré par la **suite
+d'agents de la Factory existante** (déjà éprouvée) :
 
-1. L'utilisateur formule sa demande par prompt.
-2. L'agent crée une **feature branch** et y développe la modification.
-3. La modification est disponible en **brouillon / prévisualisation**.
-4. L'utilisateur valide → **merge** sur la branche principale → **publication**.
-5. L'historique des versions permet un retour arrière.
+1. **Demande** : le créateur formule sa demande dans le panneau chat de l'app.
+2. **Clarification** : l'agent pose les questions nécessaires.
+3. **Spécification validée** : l'agent rédige une mini-spec (critères
+   d'acceptation) que le créateur **valide** avant toute ligne de code.
+4. **Développement** : l'agent crée une **feature branch** et y développe la
+   modification (code + tests).
+5. **Review** : un agent reviewer relit la modification (voir 3.6).
+6. **Prévisualisation** : la branche est déployée sur un environnement de
+   preview ; le créateur teste.
+7. **Publication** : une fois tous les garde-fous passés → **merge** sur la
+   branche principale → déploiement en production.
+8. L'historique des versions permet un retour arrière.
 
-### 3.4 Rôles et gouvernance
+### 3.4 Interface du créateur
+
+- Le créateur formule ses demandes dans un **panneau chat intégré à
+  l'application** elle-même, visible uniquement pour le rôle créateur.
+- Le chat permet de suivre l'avancement d'une demande (clarification, spec,
+  développement, preview, publication).
+
+### 3.5 Rôles et gouvernance
 
 | Rôle | Droits |
 |------|--------|
 | **Créateur** (côté client) | Peut formuler des demandes d'évolution par prompt, prévisualiser et **publier (merge)**. |
 | **Utilisateur** (côté client) | Utilise l'application publiée. Ne peut pas la modifier. |
-| **Superviseur technique** (notre équipe) | Valide les modifications qui introduisent un **ajout technique** (voir 3.5). |
+| **Superviseur technique** (notre équipe) | Valide les modifications qui introduisent un **ajout technique** (voir 3.6). |
 
-### 3.5 Garde-fous avant merge
+### 3.6 Garde-fous avant merge
 
 Une feature branch ne peut être mergée que si **toutes** les conditions
 suivantes sont remplies :
@@ -93,14 +108,14 @@ suivantes sont remplies :
    (Architecture Decision Record) et doit être **approuvée par un superviseur
    technique** de notre équipe avant le merge.
 
-### 3.6 Prévisualisation
+### 3.7 Prévisualisation
 
 - Chaque feature branch est déployée sur un **environnement de preview
   éphémère** avec sa propre URL.
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
 
-### 3.7 Services backend et connecteurs
+### 3.8 Services backend et connecteurs
 
 - Les services (connecteurs ERP et autres systèmes, logique métier
   réutilisable) sont une **couche de code dans le dépôt de l'application**, et
@@ -110,15 +125,20 @@ suivantes sont remplies :
   présentation et application, que l'agent compose.
 - Les services sont développés et maintenus par **notre équipe technique** ;
   l'agent les **réutilise** pour construire les fonctionnalités demandées.
+- **L'agent a un accès en lecture seule à la couche services.** Il ne peut ni
+  la modifier ni y ajouter de service.
+- Si une demande nécessite un service ou un connecteur qui n'existe pas,
+  l'agent **crée une demande à destination de l'équipe technique** au lieu de
+  l'implémenter lui-même.
 
-### 3.8 Données
+### 3.9 Données
 
 - Chaque application dispose de sa **propre base de données**, en complément des
   données lues / écrites dans l'ERP et les autres systèmes via les connecteurs.
-- Une modification du schéma de données est un ajout technique (voir 3.5) :
+- Une modification du schéma de données est un ajout technique (voir 3.6) :
   elle passe par un ADR et une supervision technique.
 
-### 3.9 Types d'applications générées
+### 3.10 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
@@ -160,6 +180,13 @@ précis pour servir de spécification exécutable.
 | Packaging | **Docker** |
 | Hébergement | **Souple, basé sur Azure** par défaut |
 
+### 5.5 Stack de l'application générée
+
+| Couche | Technologie |
+|--------|-------------|
+| Backend | **.NET (C#)**, Clean Architecture |
+| Frontend | **React** |
+
 ## 6. Questions ouvertes
 
 _À définir._
@@ -173,3 +200,4 @@ _À définir._
 | 2 | 2026-12-03 | Périmètre de l'agent, moteur, structure, cycle de publication |
 | 3 | 2026-12-03 | Rôles, garde-fous avant merge, moteur agent, preview |
 | 4 | 2026-12-03 | Couche services, données, isolation, plateforme |
+| 5 | 2026-12-03 | Couche services en lecture seule, stack .NET/React, chat intégré, flux clarification → spec → review |
