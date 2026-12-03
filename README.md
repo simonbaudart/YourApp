@@ -118,6 +118,9 @@ d'agents de la Factory existante** (déjà éprouvée) :
 - **Notifications : dans l'app uniquement** (V1). Quand une action attend le
   créateur (spec à valider, preview prête, supervision terminée…), un badge et
   un message apparaissent dans le panneau chat.
+- **Sélecteur d'environnement / de branche (MVP)** : le créateur peut basculer,
+  depuis l'application, entre la **production** et les **environnements de
+  preview** des feature branches en cours (voir 3.7).
 
 ### 3.5 Rôles et gouvernance
 
@@ -150,6 +153,14 @@ suivantes sont remplies :
   éphémère** avec sa propre URL.
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
+
+#### Changement d'environnement / de branche (MVP)
+
+- Un **sélecteur**, réservé au rôle créateur, liste la production et les
+  environnements de preview des feature branches actives.
+- Le créateur passe de l'un à l'autre directement depuis l'application, sans
+  avoir à connaître les URLs de preview.
+- Les utilisateurs sans le rôle créateur ne voient que la production.
 
 #### Données en preview et pendant le développement
 
@@ -324,3 +335,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 8 | 2026-12-03 | Exécution GitHub Actions, données de preview, rollback, hors périmètre |
 | 9 | 2026-12-03 | Connecteurs en lecture seule, migrations réversibles, notifications in-app, groupes Entra ID |
 | 10 | 2026-12-03 | Token + polling, clé API en secret GitHub, US en Markdown comme audit, pause en attente tech |
+| 11 | 2026-12-03 | Sélecteur d'environnement / de branche pour le créateur (MVP) |
