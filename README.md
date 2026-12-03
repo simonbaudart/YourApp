@@ -108,6 +108,8 @@ d'agents de la Factory existante** (déjà éprouvée) :
   d'ADR), elle passe **en pause** avec le statut visible « en attente de
   l'équipe technique ».
 - Le créateur peut lancer d'autres demandes en parallèle pendant ce temps.
+- **Pas de SLA en V1** : l'équipe tech traite en best effort pendant le pilote ;
+  les délais réels sont mesurés avant de prendre un engagement.
 
 ### 3.4 Interface du créateur
 
@@ -275,6 +277,21 @@ précis pour servir de spécification exécutable.
   workflows avec un token GitHub et interroge régulièrement leur statut pour
   afficher l'avancement dans le chat. Une **GitHub App** (déclenchement +
   webhooks) est prévue pour une version ultérieure.
+- **Découpage des runs : un workflow par phase**, chaque phase se terminant à
+  une validation humaine, avec **un job par agent** à l'intérieur :
+
+  | Workflow | Jobs | Se termine par |
+  |----------|------|----------------|
+  | **1. Cadrage** | Analyste / PO | Spec à valider par le créateur |
+  | **2. Réalisation** | Architecte → Développeur + testeur → Reviewer → déploiement de la preview | Preview à tester (ou supervision technique si ADR) |
+  | **3. Publication** | Finaliser → merge → déploiement en production | Version publiée |
+
+  - L'état passe d'un job à l'autre via le dépôt (US Markdown, commits sur la
+    feature branch).
+  - En cas d'échec, seul le job concerné est relancé (« re-run failed jobs »).
+  - Affiner une demande depuis le chat relance le workflow **Réalisation** sur
+    la même branche.
+  - Chaque job reste sous la limite de 6 h des runners hébergés par GitHub.
 
 ### 5.3 Isolation des clients
 
@@ -328,15 +345,13 @@ précis pour servir de spécification exécutable.
 
 ## 6. Questions ouvertes
 
-Points identifiés, à trancher dans les prochaines itérations :
+Points identifiés, non tranchés à ce stade :
 
-1. **Découpage des runs GitHub Actions** : un workflow par étape ou un seul
-   workflow (comparaison en cours), reprise après échec.
-2. **Supervision technique** : SLA de l'équipe tech sur les issues et les
-   reviews d'ADR.
-3. **Sécurité complémentaire** : restriction réseau du runner et traitement des
+1. **Sécurité complémentaire** : restriction réseau du runner et traitement des
    données de prod comme non fiables (anti-injection de prompt) — non retenus
    pour l'instant, à reconsidérer.
+2. **SLA de l'équipe technique** : à définir après le pilote, sur base des
+   délais mesurés.
 
 ## Journal des itérations
 
@@ -356,3 +371,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 11 | 2026-12-03 | Sélecteur d'environnement / de branche pour le créateur (MVP) |
 | 12 | 2026-12-03 | Sélecteur : redirection, toutes les branches, chat lié à la branche, droits partagés |
 | 13 | 2026-12-03 | Modèle par agent, pas de plafond applicatif, sécurité du runner |
+| 14 | 2026-12-03 | Workflows par phase (Cadrage / Réalisation / Publication), pas de SLA en V1 |
