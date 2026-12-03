@@ -68,7 +68,39 @@ Chaque demande de l'utilisateur suit un flux de type Git :
 4. L'utilisateur valide → **merge** sur la branche principale → **publication**.
 5. L'historique des versions permet un retour arrière.
 
-### 3.4 Types d'applications générées
+### 3.4 Rôles et gouvernance
+
+| Rôle | Droits |
+|------|--------|
+| **Créateur** (côté client) | Peut formuler des demandes d'évolution par prompt, prévisualiser et **publier (merge)**. |
+| **Utilisateur** (côté client) | Utilise l'application publiée. Ne peut pas la modifier. |
+| **Superviseur technique** (notre équipe) | Valide les modifications qui introduisent un **ajout technique** (voir 3.5). |
+
+### 3.5 Garde-fous avant merge
+
+Une feature branch ne peut être mergée que si **toutes** les conditions
+suivantes sont remplies :
+
+1. **Tests automatiques + CI** : l'agent écrit les tests de sa modification ; la
+   CI (build, tests, lint) doit être verte.
+2. **Agent reviewer** : un second agent relit la modification (qualité,
+   sécurité, respect des conventions) et donne son feu vert.
+3. **Validation utilisateur** : le créateur teste la preview et confirme que le
+   résultat répond à son besoin.
+4. **Supervision technique des ajouts techniques** : toute modification qui
+   implique une décision technique (nouvelle dépendance, nouveau service,
+   changement d'architecture, de schéma de données, etc.) produit un **ADR**
+   (Architecture Decision Record) et doit être **approuvée par un superviseur
+   technique** de notre équipe avant le merge.
+
+### 3.6 Prévisualisation
+
+- Chaque feature branch est déployée sur un **environnement de preview
+  éphémère** avec sa propre URL.
+- Le créateur y teste la modification avant de la publier.
+- L'environnement est détruit après merge ou abandon de la branche.
+
+### 3.7 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
@@ -87,6 +119,16 @@ La plateforme sera développée par des **agents de développement IA** (type
 Claude Code) à partir de ce README. Le document doit donc être suffisamment
 précis pour servir de spécification exécutable.
 
+### 5.2 Moteur de l'agent embarqué
+
+- L'agent qui code dans le produit est construit avec le **Claude Agent SDK**
+  (le harness de Claude Code en librairie : outils fichiers, bash, sous-agents,
+  hooks, permissions), **hébergé par nous**.
+- Choix motivé par la proximité avec la Factory d'agents existante (même
+  harness que Claude Code, réutilisation des pratiques et configurations).
+- Conséquence : nous hébergeons l'exécution de l'agent et son espace de
+  travail (sandbox par demande, accès au dépôt de l'application).
+
 ## 6. Questions ouvertes
 
 _À définir._
@@ -98,3 +140,4 @@ _À définir._
 | 0 | 2026-12-03 | Initialisation du dépôt |
 | 1 | 2026-12-03 | Vision, cible, mode de création, types d'apps |
 | 2 | 2026-12-03 | Périmètre de l'agent, moteur, structure, cycle de publication |
+| 3 | 2026-12-03 | Rôles, garde-fous avant merge, moteur agent, preview |
