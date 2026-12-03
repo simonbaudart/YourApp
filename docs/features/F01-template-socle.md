@@ -20,9 +20,9 @@ les agents produisent du code homogène.
 | Assemblage front / back | **SPA React (Vite) compilée et servie par l'API ASP.NET Core** : un seul conteneur, une seule URL par environnement. |
 | Backend | **.NET (C#)**, ASP.NET Core, **Clean Architecture**, EF Core. Version : dernière LTS au moment du développement. |
 | Frontend | **React + TypeScript + Vite**, librairie de composants **MUI (Material UI)**. |
-| Base de données | **Azure SQL / SQL Server**. |
+| Base de données | **SQL Server** (Azure SQL possible selon l'hébergement). |
 | Migrations | EF Core, **réversibles obligatoirement** (Up et Down), testées en CI. |
-| Packaging | **Docker** (une image par application). |
+| Packaging | **Docker** (une image par application). Hébergement en conteneurs, **pas forcément sur Azure** (pilote : Docker sur VM). |
 | Tests imposés | **Unitaires back (xUnit)**, **unitaires front (Vitest)**, **E2E (Playwright)** exécutés sur l'environnement de preview. |
 | Langue du code | **Anglais** (code, noms, commentaires). |
 | Langue des docs (US, ADR) | **Langue du créateur** qui a fait la demande. |

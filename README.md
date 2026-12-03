@@ -204,6 +204,9 @@ suivantes sont remplies :
   seule.** L'application n'écrit que dans sa propre base de données.
 - Selon le client, les connecteurs pointent vers l'**ERP de test** ou l'**ERP de
   production** (toujours en lecture).
+- **Connecteur pilote** : lecture directe d'une **base SQL Server existante** du
+  client, limitée à une liste de vues autorisées décrites dans un **catalogue
+  versionné dans le dépôt** (voir F03).
 - Les services sont développés et maintenus par **notre équipe technique** ;
   l'agent les **réutilise** pour construire les fonctionnalités demandées.
 - **L'agent a un accès en lecture seule à la couche services.** Il ne peut ni
@@ -340,7 +343,8 @@ précis pour servir de spécification exécutable.
 |---------|------------------|
 | Dépôts de code & CI | **GitHub** (GitHub Actions) |
 | Packaging | **Docker** |
-| Hébergement | **Souple, basé sur Azure** par défaut |
+| Hébergement | **Conteneurs, pas forcément sur Azure.** Pilote : **Docker sur VM / serveur**, avec reverse proxy pour les sous-chemins de preview |
+| Runners CI/CD | **Runner GitHub auto-hébergé chez l'hébergeur** pour le déploiement et les tests E2E (il atteint l'app, les previews et la base) |
 
 ### 5.8 Stack de l'application générée
 
@@ -348,7 +352,7 @@ précis pour servir de spécification exécutable.
 |--------|-------------|
 | Backend | **.NET (C#)**, ASP.NET Core, Clean Architecture, EF Core |
 | Frontend | **React + TypeScript + Vite**, **MUI** |
-| Base de données | **Azure SQL / SQL Server** |
+| Base de données | **SQL Server** (Azure SQL possible selon l'hébergement) |
 | Déploiement | SPA servie par l'API : **un conteneur, une URL** par environnement |
 
 ## 6. Questions ouvertes
@@ -378,7 +382,7 @@ technique prévue.
 |----|---------|--------|-----------|-------------|
 | F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle .NET / React (MUI) en Clean Architecture, SPA servie par l'API, Azure SQL, module CRUD de référence | — | ✅ Spécifiée |
 | F02 | [Authentification & rôles](docs/features/F02-authentification-roles.md) | SSO Entra ID (tenant client), groupes Utilisateurs / Créateurs, écrans réservés par groupe, previews en sous-chemin | F01 | ✅ Spécifiée |
-| F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur : **base SQL existante** du client, en lecture seule | F01 | 🔲 À spécifier |
+| F03 | [Couche services & connecteur pilote](docs/features/F03-couche-services-connecteur-pilote.md) | Base SQL Server du client en lecture directe, vues autorisées + catalogue dans le dépôt | F01 | ✅ Spécifiée |
 | F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
 | F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
 | F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
@@ -422,3 +426,4 @@ technique prévue.
 | 16 | 2026-12-03 | Challenge du découpage : F12/F13 post-MVP, critère de succès, connecteur SQL, specs par fichier |
 | 17 | 2026-12-03 | Spec F01 Template socle |
 | 18 | 2026-12-03 | Spec F02 Authentification & rôles |
+| 19 | 2026-12-03 | Spec F03 Couche services ; hébergement Docker sur VM (pas forcément Azure), runner auto-hébergé |
