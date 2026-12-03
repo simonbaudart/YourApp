@@ -101,6 +101,9 @@ d'agents de la Factory existante** (déjà éprouvée) :
   l'application** elle-même, visible uniquement pour le rôle créateur.
 - Le chat permet de suivre l'avancement d'une demande (clarification, spec,
   développement, preview, publication).
+- **Notifications : dans l'app uniquement** (V1). Quand une action attend le
+  créateur (spec à valider, preview prête, supervision terminée…), un badge et
+  un message apparaissent dans le panneau chat.
 
 ### 3.5 Rôles et gouvernance
 
@@ -149,6 +152,9 @@ suivantes sont remplies :
 - Après publication, **le créateur peut revenir à la version précédente** en un
   clic depuis le panneau chat.
 - **L'équipe technique** peut également déclencher un rollback.
+- **Migrations réversibles obligatoires** : toute migration de base de données
+  fournit un script de retour (down), testé par la CI. Le rollback d'une
+  version restaure donc aussi le schéma.
 
 ### 3.9 Services backend et connecteurs
 
@@ -158,6 +164,10 @@ suivantes sont remplies :
 - Le code de l'application suit une **structure Clean Code / Clean
   Architecture** : la couche services (et connecteurs) est séparée des couches
   présentation et application, que l'agent compose.
+- **V1 : les connecteurs vers les sources externes (ERP, etc.) sont en lecture
+  seule.** L'application n'écrit que dans sa propre base de données.
+- Selon le client, les connecteurs pointent vers l'**ERP de test** ou l'**ERP de
+  production** (toujours en lecture).
 - Les services sont développés et maintenus par **notre équipe technique** ;
   l'agent les **réutilise** pour construire les fonctionnalités demandées.
 - **L'agent a un accès en lecture seule à la couche services.** Il ne peut ni
@@ -206,6 +216,9 @@ le **néerlandais** et l'**anglais**.
   passe par GitHub (issues, PR).
 - **Plusieurs applications par client.**
 - **Modification de la couche services par l'agent.**
+- **Écriture vers les systèmes externes** (ERP, etc.) : les connecteurs sont en
+  lecture seule.
+- **Notifications hors de l'application** (e-mail, Teams).
 
 ## 5. Contraintes techniques & non fonctionnelles
 
@@ -234,8 +247,10 @@ précis pour servir de spécification exécutable.
 ### 5.4 Authentification
 
 - Les utilisateurs se connectent via le **SSO Microsoft Entra ID du client**.
-- Les rôles applicatifs (créateur, utilisateur) sont attribués à partir de
-  l'identité Entra ID (mapping à préciser : groupes ou rôles d'application).
+- Les rôles applicatifs sont attribués via des **groupes de sécurité Entra ID** :
+  l'appartenance à un groupe « Créateurs » (configuré dans l'application) donne
+  le rôle créateur ; les autres utilisateurs authentifiés ont le rôle
+  utilisateur.
 
 ### 5.5 Coûts IA
 
@@ -262,27 +277,19 @@ précis pour servir de spécification exécutable.
 
 Points identifiés, à trancher dans les prochaines itérations :
 
-1. **Écritures vers l'ERP en preview** : la preview lit la prod en lecture
-   seule ; comment tester une fonctionnalité qui écrit dans l'ERP (mock du
-   connecteur, ERP de test, écriture bloquée) ?
-2. **Rollback et schéma de données** : comment revenir en arrière quand la
-   version publiée contenait une migration de base de données ?
-3. **Déclenchement des workflows** : comment l'application déclenche-t-elle les
+1. **Déclenchement des workflows** : comment l'application déclenche-t-elle les
    workflows GitHub Actions (GitHub App, token, `workflow_dispatch`) et
    remonte-t-elle l'avancement dans le chat ?
-4. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
+2. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
    flux en étapes, reprise après échec.
-5. **Clé API Claude du client** : stockage (secrets GitHub ?), rotation, choix
+3. **Clé API Claude du client** : stockage (secrets GitHub ?), rotation, choix
    du modèle et du niveau d'effort par agent, plafond de dépense.
-6. **Mapping des rôles Entra ID** : groupes de sécurité ou rôles d'application ?
-7. **Traçabilité** : journal d'audit (qui a demandé quoi, quelle spec, quelle
+4. **Traçabilité** : journal d'audit (qui a demandé quoi, quelle spec, quelle
    PR, qui a publié).
-8. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
+5. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
    données de prod ou les demandes), secrets accessibles dans le runner,
    périmètre des permissions de l'agent dans le dépôt.
-9. **Notifications** : comment le créateur est prévenu (spec à valider, preview
-   prête, demande de supervision en attente) lorsqu'il n'est pas dans l'app.
-10. **Supervision technique** : SLA de l'équipe tech sur les issues et reviews
+6. **Supervision technique** : SLA de l'équipe tech sur les issues et reviews
     d'ADR, et comportement du flux en attendant.
 
 ## Journal des itérations
@@ -298,3 +305,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 6 | 2026-12-03 | Suite d'agents, escalade GitHub, SSO Entra ID, clé API client |
 | 7 | 2026-12-03 | Template socle, demandes parallèles, client pilote, langues |
 | 8 | 2026-12-03 | Exécution GitHub Actions, données de preview, rollback, hors périmètre |
+| 9 | 2026-12-03 | Connecteurs en lecture seule, migrations réversibles, notifications in-app, groupes Entra ID |
