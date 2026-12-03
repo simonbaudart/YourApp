@@ -20,7 +20,7 @@ certains écrans) à partir de **groupes de sécurité Entra ID**.
 | Accès à l'application | Réservé aux membres d'un **groupe « Utilisateurs »** dédié. |
 | Rôle créateur | Membres d'un **groupe « Créateurs »** dédié. |
 | Droits fins | Un créateur **peut demander qu'un module / écran soit réservé à un ou plusieurs groupes Entra existants** ; l'agent implémente la restriction. |
-| Previews | Servies **en sous-chemin d'un domaine unique** (ex. `https://preview.<app>/<id-feature>/`) : une seule redirect URI à enregistrer pour toutes les previews. Objectif : **limiter le nombre de déploiements** et la configuration Entra (voir F09). |
+| Previews | Servies **en sous-chemin d'un domaine unique** (ex. `https://preview.<app>/<id-demande>/`) : une seule redirect URI à enregistrer pour toutes les previews. Objectif : **limiter le nombre de déploiements** et la configuration Entra (voir F09). |
 
 ## 3. Configuration
 
@@ -103,7 +103,7 @@ Scénario: Écran restreint à un groupe
 
 Scénario: Navigation vers une preview
   Étant donné un créateur connecté en production
-  Quand il bascule vers la preview "/f123/"
+  Quand il bascule vers la preview "/123/"
   Alors il accède à la preview sans nouvelle saisie d'identifiants
 ```
 

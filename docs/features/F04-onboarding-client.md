@@ -61,7 +61,7 @@ dépôt client), structuré en étapes cochables.
 1. Installer Docker et Docker Compose.
 2. Installer et enregistrer le **runner GitHub auto-hébergé**.
 3. Déployer le **reverse proxy** : `app.client.local` → production,
-   `preview.app.client.local/<id-feature>/` → conteneur de preview (F09),
+   `preview.app.client.local/<id-demande>/` → conteneur de preview (F09),
    avec les certificats internes.
 4. Démarrer le **conteneur SQL Server** de l'application (volume persistant).
 5. Configurer les secrets d'hébergement : chaîne de connexion de la base de
@@ -119,7 +119,7 @@ Scénario: Chaîne de demande opérationnelle
 
 Scénario: Preview opérationnelle
   Quand une branche de test est déployée en preview
-  Alors elle est accessible sur https://preview.app.client.local/<id-feature>/
+  Alors elle est accessible sur https://preview.app.client.local/<id-demande>/
 
 Scénario: Sauvegarde et restauration
   Étant donné la sauvegarde de la nuit

@@ -82,8 +82,14 @@ d'agents de la Factory existante** (déjà éprouvée) :
 6. **Prévisualisation** : la branche est déployée sur un environnement de
    preview ; le créateur teste.
 7. **Publication** : une fois tous les garde-fous passés → **merge** sur la
-   branche principale → déploiement en production.
-8. L'historique des versions permet un retour arrière.
+   branche principale → déploiement en production. La fonctionnalité est
+   **provisoire** : ses tables restent dans le schéma de la demande et les
+   écrans concernés portent une **pastille**. À la publication, le créateur
+   choisit de **conserver ou non les données saisies en preview**.
+8. **Intégration** : quand le créateur le décide, la fonctionnalité est
+   **intégrée** : ses tables passent dans le schéma principal et la pastille
+   disparaît (voir F11).
+9. L'historique des versions permet un retour arrière.
 
 #### Suite d'agents (reprise de la Factory existante)
 
@@ -153,7 +159,7 @@ suivantes sont remplies :
 
 - Chaque feature branch est déployée sur un **environnement de preview
   éphémère**, accessible **en sous-chemin d'un domaine de preview unique**
-  (ex. `https://preview.<app>/<id-feature>/`), pour limiter le nombre de
+  (ex. `https://preview.<app>/<id-demande>/`), pour limiter le nombre de
   déploiements et la configuration Entra ID (voir F02, F09).
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
@@ -194,7 +200,8 @@ suivantes sont remplies :
   code**, qui lit toujours les anciennes tables, restées intactes.
 - Les données saisies dans les nouvelles tables entre la publication et le
   rollback sont **perdues** ; les utilisateurs en sont **informés par une
-  pastille** sur les écrans concernés (voir F05).
+  pastille** sur les écrans concernés tant que la fonctionnalité n'est pas
+  **intégrée** (voir F11).
 - Les anciennes versions de tables sont supprimées **manuellement par l'équipe
   tech**.
 
@@ -400,13 +407,13 @@ technique prévue.
 | F02 | [Authentification & rôles](docs/features/F02-authentification-roles.md) | SSO Entra ID (tenant client), groupes Utilisateurs / Créateurs, écrans réservés par groupe, previews en sous-chemin | F01 | ✅ Spécifiée |
 | F03 | [Couche services & connecteur pilote](docs/features/F03-couche-services-connecteur-pilote.md) | Base SQL Server du client en lecture directe, vues autorisées + catalogue dans le dépôt | F01 | ✅ Spécifiée |
 | F04 | [Onboarding d'un client](docs/features/F04-onboarding-client.md) | Procédure manuelle documentée : VM client, runner, reverse proxy, SQL en conteneur, sauvegardes | F01, F02, F03 | ✅ Spécifiée |
-| F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
+| F05 | [Panneau chat créateur](docs/features/F05-panneau-chat-createur.md) | Panneau latéral, une conversation par demande stockée en issue GitHub, statuts détaillés, cadrage en streaming | F01, F02 | ✅ Spécifiée |
 | F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
 | F07 | Phase Cadrage | Agent Analyste **embarqué dans l'app** (Agent SDK TS, streaming) : clarification, US Markdown, validation de la spec | F05 | 🔲 À spécifier |
 | F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
-| F11 | Publication | Garde-fous, Finaliser, merge, déploiement en production | F09 | 🔲 À spécifier |
+| F11 | Publication & intégration | Garde-fous, Finaliser, merge, déploiement (version provisoire avec pastille), puis intégration au schéma principal | F09 | 🔲 À spécifier |
 | F12 | Escalade vers l'équipe tech | Issue « service manquant », review d'ADR, mise en pause | F08 | ⏭️ Post-MVP |
 | F13 | Rollback | Retour à la version précédente (code + schéma) | F11 | ⏭️ Post-MVP |
 | F14 | Demandes parallèles | Plusieurs branches simultanées, rebase et résolution de conflits | F08, F11 | 🔲 À spécifier |
@@ -445,3 +452,4 @@ technique prévue.
 | 19 | 2026-12-03 | Spec F03 Couche services ; hébergement Docker sur VM (pas forcément Azure), runner auto-hébergé |
 | 20 | 2026-12-03 | Spec F04 Onboarding : procédure manuelle, VM client en réseau interne, sauvegardes par nous |
 | 21 | 2026-12-03 | **Révision de stack** : TypeScript / Next.js, Prisma, schéma SQL par demande, Cadrage dans l'app |
+| 22 | 2026-12-03 | Spec F05 Panneau chat ; publication provisoire + intégration au schéma principal |
