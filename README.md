@@ -365,7 +365,7 @@ précis pour servir de spécification exécutable.
 | Hébergement | **Conteneurs, pas forcément sur Azure.** Pilote : **Docker sur une VM fournie par le client**, sur son **réseau interne** (DNS et certificats internes), avec reverse proxy pour les sous-chemins de preview |
 | Base de l'application | **SQL Server en conteneur sur la VM**, sauvegardé par nous (copie hors VM) |
 | Supervision | Aucune en MVP |
-| Runners CI/CD | **Runner GitHub auto-hébergé chez l'hébergeur** pour le déploiement et les tests E2E (il atteint l'app, les previews et la base) |
+| Runners CI/CD | **Runners GitHub hébergés** pour les jobs d'agents (isolés de la prod) ; **runner auto-hébergé sur la VM** pour le déploiement, les tests E2E et le nettoyage |
 
 ### 5.8 Stack de l'application générée
 
@@ -408,7 +408,7 @@ technique prévue.
 | F03 | [Couche services & connecteur pilote](docs/features/F03-couche-services-connecteur-pilote.md) | Base SQL Server du client en lecture directe, vues autorisées + catalogue dans le dépôt | F01 | ✅ Spécifiée |
 | F04 | [Onboarding d'un client](docs/features/F04-onboarding-client.md) | Procédure manuelle documentée : VM client, runner, reverse proxy, SQL en conteneur, sauvegardes | F01, F02, F03 | ✅ Spécifiée |
 | F05 | [Panneau chat créateur](docs/features/F05-panneau-chat-createur.md) | Panneau latéral, une conversation par demande stockée en issue GitHub, statuts détaillés, cadrage en streaming | F01, F02 | ✅ Spécifiée |
-| F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
+| F06 | [Orchestration des demandes](docs/features/F06-orchestration-demandes.md) | Machine à états (labels GitHub), workflows, agents sur runners GitHub, 1 relance auto puis « En erreur » | F05 | ✅ Spécifiée |
 | F07 | Phase Cadrage | Agent Analyste **embarqué dans l'app** (Agent SDK TS, streaming) : clarification, US Markdown, validation de la spec | F05 | 🔲 À spécifier |
 | F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
@@ -453,3 +453,4 @@ technique prévue.
 | 20 | 2026-12-03 | Spec F04 Onboarding : procédure manuelle, VM client en réseau interne, sauvegardes par nous |
 | 21 | 2026-12-03 | **Révision de stack** : TypeScript / Next.js, Prisma, schéma SQL par demande, Cadrage dans l'app |
 | 22 | 2026-12-03 | Spec F05 Panneau chat ; publication provisoire + intégration au schéma principal |
+| 23 | 2026-12-03 | Spec F06 Orchestration des demandes |
