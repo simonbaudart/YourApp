@@ -100,7 +100,25 @@ suivantes sont remplies :
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
 
-### 3.7 Types d'applications générées
+### 3.7 Services backend et connecteurs
+
+- Les services (connecteurs ERP et autres systèmes, logique métier
+  réutilisable) sont une **couche de code dans le dépôt de l'application**, et
+  non des APIs externes.
+- Le code de l'application suit une **structure Clean Code / Clean
+  Architecture** : la couche services (et connecteurs) est séparée des couches
+  présentation et application, que l'agent compose.
+- Les services sont développés et maintenus par **notre équipe technique** ;
+  l'agent les **réutilise** pour construire les fonctionnalités demandées.
+
+### 3.8 Données
+
+- Chaque application dispose de sa **propre base de données**, en complément des
+  données lues / écrites dans l'ERP et les autres systèmes via les connecteurs.
+- Une modification du schéma de données est un ajout technique (voir 3.5) :
+  elle passe par un ADR et une supervision technique.
+
+### 3.9 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
@@ -129,6 +147,19 @@ précis pour servir de spécification exécutable.
 - Conséquence : nous hébergeons l'exécution de l'agent et son espace de
   travail (sandbox par demande, accès au dépôt de l'application).
 
+### 5.3 Isolation des clients
+
+- **Single-tenant** : chaque client a son propre dépôt, ses propres
+  déploiements (production + previews) et sa propre base de données.
+
+### 5.4 Plateforme et hébergement
+
+| Élément | Choix par défaut |
+|---------|------------------|
+| Dépôts de code & CI | **GitHub** (GitHub Actions) |
+| Packaging | **Docker** |
+| Hébergement | **Souple, basé sur Azure** par défaut |
+
 ## 6. Questions ouvertes
 
 _À définir._
@@ -141,3 +172,4 @@ _À définir._
 | 1 | 2026-12-03 | Vision, cible, mode de création, types d'apps |
 | 2 | 2026-12-03 | Périmètre de l'agent, moteur, structure, cycle de publication |
 | 3 | 2026-12-03 | Rôles, garde-fous avant merge, moteur agent, preview |
+| 4 | 2026-12-03 | Couche services, données, isolation, plateforme |
