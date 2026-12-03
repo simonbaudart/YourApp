@@ -95,6 +95,20 @@ d'agents de la Factory existante** (déjà éprouvée) :
 | **Reviewer** | Relit le code : qualité, sécurité, conventions (étape 5). |
 | **Finaliser** | Compile la documentation et met à jour les index du dépôt avant le merge. |
 
+#### Traçabilité
+
+- Les agents **écrivent chaque user story en Markdown dans le dépôt** de
+  l'application (spec validée, critères d'acceptation, décisions).
+- Avec les commits, les PR, les reviews et les ADR, le dépôt constitue le
+  **journal d'audit** : qui a demandé quoi, ce qui a été validé, qui a publié.
+
+#### Attente de l'équipe technique
+
+- Quand une demande attend l'équipe tech (issue de service manquant, review
+  d'ADR), elle passe **en pause** avec le statut visible « en attente de
+  l'équipe technique ».
+- Le créateur peut lancer d'autres demandes en parallèle pendant ce temps.
+
 ### 3.4 Interface du créateur
 
 - Le créateur formule ses demandes dans un **panneau chat intégré à
@@ -219,6 +233,8 @@ le **néerlandais** et l'**anglais**.
 - **Écriture vers les systèmes externes** (ERP, etc.) : les connecteurs sont en
   lecture seule.
 - **Notifications hors de l'application** (e-mail, Teams).
+- **GitHub App** pour le déclenchement et le suivi des workflows (prévue pour
+  une version ultérieure).
 
 ## 5. Contraintes techniques & non fonctionnelles
 
@@ -238,6 +254,10 @@ précis pour servir de spécification exécutable.
 - **Exécution : GitHub Actions.** Chaque étape de traitement d'une demande
   s'exécute dans un workflow GitHub Actions sur le dépôt du client
   (déclenché depuis le panneau chat de l'application).
+- **Déclenchement et suivi (V1) : token + polling.** L'application déclenche les
+  workflows avec un token GitHub et interroge régulièrement leur statut pour
+  afficher l'avancement dans le chat. Une **GitHub App** (déclenchement +
+  webhooks) est prévue pour une version ultérieure.
 
 ### 5.3 Isolation des clients
 
@@ -257,6 +277,8 @@ précis pour servir de spécification exécutable.
 - Les appels à l'API Claude sont faits **sur la souscription Anthropic du
   client**, via une **clé API fournie par le client**.
 - La consommation est donc facturée directement au client par Anthropic.
+- La clé est saisie à l'onboarding et stockée en **secret GitHub Actions** du
+  dépôt du client ; elle n'est jamais exposée à l'application.
 
 ### 5.6 Plateforme et hébergement
 
@@ -277,20 +299,15 @@ précis pour servir de spécification exécutable.
 
 Points identifiés, à trancher dans les prochaines itérations :
 
-1. **Déclenchement des workflows** : comment l'application déclenche-t-elle les
-   workflows GitHub Actions (GitHub App, token, `workflow_dispatch`) et
-   remonte-t-elle l'avancement dans le chat ?
-2. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
+1. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
    flux en étapes, reprise après échec.
-3. **Clé API Claude du client** : stockage (secrets GitHub ?), rotation, choix
-   du modèle et du niveau d'effort par agent, plafond de dépense.
-4. **Traçabilité** : journal d'audit (qui a demandé quoi, quelle spec, quelle
-   PR, qui a publié).
-5. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
+2. **Clé API Claude du client** : rotation, choix du modèle et du niveau
+   d'effort par agent, plafond de dépense.
+3. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
    données de prod ou les demandes), secrets accessibles dans le runner,
    périmètre des permissions de l'agent dans le dépôt.
-6. **Supervision technique** : SLA de l'équipe tech sur les issues et reviews
-   d'ADR, et comportement du flux en attendant.
+4. **Supervision technique** : SLA de l'équipe tech sur les issues et les
+   reviews d'ADR.
 
 ## Journal des itérations
 
@@ -306,3 +323,4 @@ Points identifiés, à trancher dans les prochaines itérations :
 | 7 | 2026-12-03 | Template socle, demandes parallèles, client pilote, langues |
 | 8 | 2026-12-03 | Exécution GitHub Actions, données de preview, rollback, hors périmètre |
 | 9 | 2026-12-03 | Connecteurs en lecture seule, migrations réversibles, notifications in-app, groupes Entra ID |
+| 10 | 2026-12-03 | Token + polling, clé API en secret GitHub, US en Markdown comme audit, pause en attente tech |
