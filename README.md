@@ -290,7 +290,7 @@ Points identifiés, à trancher dans les prochaines itérations :
    données de prod ou les demandes), secrets accessibles dans le runner,
    périmètre des permissions de l'agent dans le dépôt.
 6. **Supervision technique** : SLA de l'équipe tech sur les issues et reviews
-    d'ADR, et comportement du flux en attendant.
+   d'ADR, et comportement du flux en attendant.
 
 ## Journal des itérations
 
