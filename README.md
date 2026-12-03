@@ -413,7 +413,7 @@ technique prévue.
 | F06 | [Orchestration des demandes](docs/features/F06-orchestration-demandes.md) | Machine à états (labels GitHub), workflows, agents sur runners GitHub, 1 relance auto puis « En erreur » | F05 | ✅ Spécifiée |
 | F07 | [Phase Cadrage](docs/features/F07-phase-cadrage.md) | Analyste embarqué (prompt de la Factory), contexte doc + catalogue + écran courant, spec sans jargon, découpage des grosses demandes | F05 | ✅ Spécifiée |
 | F08 | [Phase Réalisation](docs/features/F08-phase-realisation.md) | Architecte → Dev → Reviewer (≤ 3 refus) → preview → E2E (≤ 2 échecs) ; ADR seulement pour dépendance npm ou nouvelle config | F07 | ✅ Spécifiée |
-| F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
+| F09 | [Environnements de preview](docs/features/F09-environnements-preview.md) | Un conteneur par demande sur la VM, schéma `d<id>`, compte SQL dédié, réinitialisation, créateurs uniquement | F08 | ✅ Spécifiée |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
 | F11 | Publication & intégration | Garde-fous, Finaliser, merge, déploiement (version provisoire avec pastille), puis intégration au schéma principal | F09 | 🔲 À spécifier |
 | F12 | Escalade vers l'équipe tech | Issue « service manquant », review d'ADR, mise en pause | F08 | ⏭️ Post-MVP |
@@ -458,3 +458,4 @@ technique prévue.
 | 23 | 2026-12-03 | Spec F06 Orchestration des demandes |
 | 24 | 2026-12-03 | Spec F07 Phase Cadrage |
 | 25 | 2026-12-03 | Spec F08 Phase Réalisation ; supervision limitée aux dépendances et à la config |
+| 26 | 2026-12-03 | Spec F09 Environnements de preview |
