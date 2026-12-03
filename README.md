@@ -259,6 +259,8 @@ actives** à l'onboarding ; seules celles-ci sont exigées (voir F01).
 - **Écriture vers les systèmes externes** (ERP, etc.) : les connecteurs sont en
   lecture seule.
 - **Notifications hors de l'application** (e-mail, Teams).
+- **Onboarding automatisé** (script ou portail) : procédure manuelle en MVP.
+- **Supervision / alerting** de la production.
 - **GitHub App** pour le déclenchement et le suivi des workflows (prévue pour
   une version ultérieure).
 
@@ -343,7 +345,9 @@ précis pour servir de spécification exécutable.
 |---------|------------------|
 | Dépôts de code & CI | **GitHub** (GitHub Actions) |
 | Packaging | **Docker** |
-| Hébergement | **Conteneurs, pas forcément sur Azure.** Pilote : **Docker sur VM / serveur**, avec reverse proxy pour les sous-chemins de preview |
+| Hébergement | **Conteneurs, pas forcément sur Azure.** Pilote : **Docker sur une VM fournie par le client**, sur son **réseau interne** (DNS et certificats internes), avec reverse proxy pour les sous-chemins de preview |
+| Base de l'application | **SQL Server en conteneur sur la VM**, sauvegardé par nous (copie hors VM) |
+| Supervision | Aucune en MVP |
 | Runners CI/CD | **Runner GitHub auto-hébergé chez l'hébergeur** pour le déploiement et les tests E2E (il atteint l'app, les previews et la base) |
 
 ### 5.8 Stack de l'application générée
@@ -383,7 +387,7 @@ technique prévue.
 | F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle .NET / React (MUI) en Clean Architecture, SPA servie par l'API, Azure SQL, module CRUD de référence | — | ✅ Spécifiée |
 | F02 | [Authentification & rôles](docs/features/F02-authentification-roles.md) | SSO Entra ID (tenant client), groupes Utilisateurs / Créateurs, écrans réservés par groupe, previews en sous-chemin | F01 | ✅ Spécifiée |
 | F03 | [Couche services & connecteur pilote](docs/features/F03-couche-services-connecteur-pilote.md) | Base SQL Server du client en lecture directe, vues autorisées + catalogue dans le dépôt | F01 | ✅ Spécifiée |
-| F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
+| F04 | [Onboarding d'un client](docs/features/F04-onboarding-client.md) | Procédure manuelle documentée : VM client, runner, reverse proxy, SQL en conteneur, sauvegardes | F01, F02, F03 | ✅ Spécifiée |
 | F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
 | F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
 | F07 | Phase Cadrage | Agent Analyste : clarification, US Markdown, validation de la spec | F06 | 🔲 À spécifier |
@@ -427,3 +431,4 @@ technique prévue.
 | 17 | 2026-12-03 | Spec F01 Template socle |
 | 18 | 2026-12-03 | Spec F02 Authentification & rôles |
 | 19 | 2026-12-03 | Spec F03 Couche services ; hébergement Docker sur VM (pas forcément Azure), runner auto-hébergé |
+| 20 | 2026-12-03 | Spec F04 Onboarding : procédure manuelle, VM client en réseau interne, sauvegardes par nous |
