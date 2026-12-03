@@ -149,11 +149,13 @@ suivantes sont remplies :
    sécurité, respect des conventions) et donne son feu vert.
 3. **Validation utilisateur** : le créateur teste la preview et confirme que le
    résultat répond à son besoin.
-4. **Supervision technique des ajouts techniques** : toute modification qui
-   implique une décision technique (nouvelle dépendance, nouveau service,
-   changement d'architecture, de schéma de données, etc.) produit un **ADR**
-   (Architecture Decision Record) et doit être **approuvée par un superviseur
-   technique** de notre équipe avant le merge.
+4. **Supervision technique des ajouts techniques** : une modification qui
+   introduit une **nouvelle dépendance npm** ou une **nouvelle variable de
+   configuration / un nouveau secret** produit un **ADR** (Architecture
+   Decision Record) et doit être **approuvée par un superviseur technique** de
+   notre équipe. Les évolutions de schéma (additives, dans le schéma de la
+   demande) et les changements transverses sont contrôlés par l'agent
+   Reviewer, sans supervision (voir F08).
 
 ### 3.7 Prévisualisation
 
@@ -242,8 +244,8 @@ dépôt de l'application du client :
 
 - Chaque application dispose de sa **propre base de données**, en complément des
   données lues / écrites dans l'ERP et les autres systèmes via les connecteurs.
-- Une modification du schéma de données est un ajout technique (voir 3.6) :
-  elle passe par un ADR et une supervision technique.
+- Les évolutions de schéma sont **additives**, dans un schéma SQL propre à la
+  demande (voir F01) ; elles ne nécessitent pas de supervision technique.
 
 ### 3.12 Langues
 
@@ -410,7 +412,7 @@ technique prévue.
 | F05 | [Panneau chat créateur](docs/features/F05-panneau-chat-createur.md) | Panneau latéral, une conversation par demande stockée en issue GitHub, statuts détaillés, cadrage en streaming | F01, F02 | ✅ Spécifiée |
 | F06 | [Orchestration des demandes](docs/features/F06-orchestration-demandes.md) | Machine à états (labels GitHub), workflows, agents sur runners GitHub, 1 relance auto puis « En erreur » | F05 | ✅ Spécifiée |
 | F07 | [Phase Cadrage](docs/features/F07-phase-cadrage.md) | Analyste embarqué (prompt de la Factory), contexte doc + catalogue + écran courant, spec sans jargon, découpage des grosses demandes | F05 | ✅ Spécifiée |
-| F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
+| F08 | [Phase Réalisation](docs/features/F08-phase-realisation.md) | Architecte → Dev → Reviewer (≤ 3 refus) → preview → E2E (≤ 2 échecs) ; ADR seulement pour dépendance npm ou nouvelle config | F07 | ✅ Spécifiée |
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
 | F11 | Publication & intégration | Garde-fous, Finaliser, merge, déploiement (version provisoire avec pastille), puis intégration au schéma principal | F09 | 🔲 À spécifier |
@@ -455,3 +457,4 @@ technique prévue.
 | 22 | 2026-12-03 | Spec F05 Panneau chat ; publication provisoire + intégration au schéma principal |
 | 23 | 2026-12-03 | Spec F06 Orchestration des demandes |
 | 24 | 2026-12-03 | Spec F07 Phase Cadrage |
+| 25 | 2026-12-03 | Spec F08 Phase Réalisation ; supervision limitée aux dépendances et à la config |
