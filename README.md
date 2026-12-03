@@ -152,7 +152,9 @@ suivantes sont remplies :
 ### 3.7 Prévisualisation
 
 - Chaque feature branch est déployée sur un **environnement de preview
-  éphémère** avec sa propre URL.
+  éphémère**, accessible **en sous-chemin d'un domaine de preview unique**
+  (ex. `https://preview.<app>/<id-feature>/`), pour limiter le nombre de
+  déploiements et la configuration Entra ID (voir F02, F09).
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
 
@@ -303,10 +305,12 @@ précis pour servir de spécification exécutable.
 ### 5.4 Authentification
 
 - Les utilisateurs se connectent via le **SSO Microsoft Entra ID du client**.
+- L'app registration est créée **dans le tenant du client**.
 - Les rôles applicatifs sont attribués via des **groupes de sécurité Entra ID** :
-  l'appartenance à un groupe « Créateurs » (configuré dans l'application) donne
-  le rôle créateur ; les autres utilisateurs authentifiés ont le rôle
-  utilisateur.
+  un groupe « Utilisateurs » donne accès à l'application, un groupe
+  « Créateurs » donne le rôle créateur.
+- Un créateur peut demander qu'un écran soit **réservé à certains groupes
+  Entra** existants (voir F02).
 
 ### 5.5 Coûts IA
 
@@ -373,7 +377,7 @@ technique prévue.
 | ID | Feature | Résumé | Dépend de | Statut spec |
 |----|---------|--------|-----------|-------------|
 | F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle .NET / React (MUI) en Clean Architecture, SPA servie par l'API, Azure SQL, module CRUD de référence | — | ✅ Spécifiée |
-| F02 | Authentification & rôles | SSO Entra ID, rôle créateur via groupe de sécurité | F01 | 🔲 À spécifier |
+| F02 | [Authentification & rôles](docs/features/F02-authentification-roles.md) | SSO Entra ID (tenant client), groupes Utilisateurs / Créateurs, écrans réservés par groupe, previews en sous-chemin | F01 | ✅ Spécifiée |
 | F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur : **base SQL existante** du client, en lecture seule | F01 | 🔲 À spécifier |
 | F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
 | F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
@@ -417,3 +421,4 @@ technique prévue.
 | 15 | 2026-12-03 | Proposition de découpage du MVP en 15 features |
 | 16 | 2026-12-03 | Challenge du découpage : F12/F13 post-MVP, critère de succès, connecteur SQL, specs par fichier |
 | 17 | 2026-12-03 | Spec F01 Template socle |
+| 18 | 2026-12-03 | Spec F02 Authentification & rôles |
