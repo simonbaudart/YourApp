@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |-------|--------|
-| Statut | ✅ Spécifiée |
+| Statut | ✅ Spécifiée (révisée : passage en TypeScript full-stack) |
 | Dépend de | — |
 | Utilisée par | Toutes les autres features |
 
@@ -17,13 +17,15 @@ les agents produisent du code homogène.
 
 | Sujet | Décision |
 |-------|----------|
-| Assemblage front / back | **SPA React (Vite) compilée et servie par l'API ASP.NET Core** : un seul conteneur, une seule URL par environnement. |
-| Backend | **.NET (C#)**, ASP.NET Core, **Clean Architecture**, EF Core. Version : dernière LTS au moment du développement. |
-| Frontend | **React + TypeScript + Vite**, librairie de composants **MUI (Material UI)**. |
-| Base de données | **SQL Server** (Azure SQL possible selon l'hébergement). |
-| Migrations | EF Core, **réversibles obligatoirement** (Up et Down), testées en CI. |
+| Stack | **TypeScript full-stack avec Next.js** (App Router) : front et back dans la même application. Choix motivé par l'agent Analyste qui tourne dans l'app avec le **Claude Agent SDK (TypeScript)** — voir F05/F07. |
+| Assemblage | **Un seul conteneur, une seule URL** par environnement (Next.js en mode standalone). |
+| Architecture | **Clean Architecture** dans `src/server/` (domain, application, infrastructure, services) ; présentation dans `src/app/` (App Router). Accès aux données **uniquement côté serveur**. |
+| UI | **React + MUI (Material UI)**. |
+| Base de données | **SQL Server** (même moteur que la base source du client). |
+| ORM | **Prisma**. |
+| Évolutions de schéma | **Additives uniquement**, avec un **schéma SQL par demande** (voir section 5). Pas de migration « down ». |
 | Packaging | **Docker** (une image par application). Hébergement en conteneurs, **pas forcément sur Azure** (pilote : Docker sur VM). |
-| Tests imposés | **Unitaires back (xUnit)**, **unitaires front (Vitest)**, **E2E (Playwright)** exécutés sur l'environnement de preview. |
+| Tests imposés | **Unitaires (Vitest)** back et front, **E2E (Playwright)** exécutés sur l'environnement de preview. |
 | Langue du code | **Anglais** (code, noms, commentaires). |
 | Langue des docs (US, ADR) | **Langue du créateur** qui a fait la demande. |
 | i18n | Langues **FR / NL / EN supportées** ; **chaque client choisit ses langues actives** à l'onboarding. Seules les langues actives sont exigées. |
@@ -35,30 +37,32 @@ les agents produisent du code homogène.
 ```
 /
 ├── CLAUDE.md                     # Point d'entrée des agents : règles, structure, commandes
-├── Dockerfile                    # Image unique : build SPA + API
+├── Dockerfile                    # Image unique Next.js (standalone)
 ├── docker-compose.yml            # Dev local : app + SQL Server
-├── app.config.yml                # Configuration client : langues actives, groupe Créateurs… (voir F04)
+├── app.config.yml                # Configuration client : langues actives, auth… (voir F04)
+├── prisma/
+│   └── schema.prisma             # Modèle de données (schémas SQL par demande)
 ├── src/
-│   ├── Domain/                   # Entités, règles métier
-│   ├── Application/              # Cas d'usage, interfaces, DTO
-│   ├── Infrastructure/           # EF Core, persistance, migrations
-│   ├── Services/                 # Couche services & connecteurs (équipe tech, lecture seule pour les agents — voir F03)
-│   ├── Api/                      # ASP.NET Core : endpoints, auth, hébergement de la SPA
-│   └── Web/                      # React + Vite + MUI + i18n
+│   ├── app/                      # Next.js App Router : pages, layouts, route handlers
+│   ├── components/               # Composants React / MUI partagés
+│   ├── i18n/                     # Fichiers de traduction par langue
+│   └── server/
+│       ├── domain/               # Entités, règles métier
+│       ├── application/          # Cas d'usage
+│       ├── infrastructure/       # Prisma, persistance
+│       ├── services/             # Couche services & connecteurs (équipe tech, lecture seule pour les agents — F03)
+│       └── agents/               # Agent Analyste embarqué (F07)
 ├── tests/
-│   ├── Domain.Tests/             # xUnit
-│   ├── Application.Tests/        # xUnit
+│   ├── unit/                     # Vitest (back) — les tests front sont à côté des composants
 │   └── e2e/                      # Playwright
 ├── docs/
 │   ├── index.md                  # Index du dépôt (tenu à jour par le Finaliser)
-│   ├── conventions/              # Conventions de code, nommage, UI, i18n, tests, migrations
+│   ├── onboarding.md             # Procédure d'onboarding (F04)
+│   ├── conventions/              # Conventions : code, nommage, UI, i18n, tests, schéma de données
 │   ├── us/                       # User stories (une par demande)
 │   └── adr/                      # Architecture Decision Records
-└── .github/workflows/            # CI + workflows Cadrage / Réalisation / Publication (voir F06-F11)
+└── .github/workflows/            # CI + workflows Réalisation / Publication (F06-F11)
 ```
-
-Les tests unitaires front (Vitest) sont placés à côté des composants
-(`*.test.tsx`).
 
 ## 4. Contenu fonctionnel livré par le template
 
@@ -69,20 +73,38 @@ Les tests unitaires front (Vitest) sont placés à côté des composants
 3. **Page d'accueil** minimale.
 4. **Module CRUD de référence** (exemple : *Equipment*) :
    - entité de domaine + règles de validation ;
-   - migration réversible ;
+   - modèle Prisma et migration additive ;
    - cas d'usage (lister, consulter, créer, modifier, supprimer) ;
-   - endpoints API ;
-   - écrans liste (avec tri, filtre, pagination), détail, formulaire ;
-   - textes traduits dans les langues supportées ;
-   - tests unitaires back et front, test E2E du parcours principal.
-5. **i18n** : mécanisme de traduction front (fichiers par langue), langues
-   actives lues dans `app.config.yml`, sélection de la langue par
-   l'utilisateur.
-6. **CI** : build, lint, tests unitaires back et front, vérification des
-   migrations (Up puis Down), contrôle des clés de traduction manquantes pour
-   les langues actives.
+   - route handlers / server actions ;
+   - écrans liste (tri, filtre, pagination), détail, formulaire ;
+   - textes traduits ;
+   - tests unitaires, test E2E du parcours principal.
+5. **i18n** : fichiers par langue, langues actives lues dans
+   `app.config.yml`, sélection de la langue par l'utilisateur.
+6. **Chemin de base configurable** (`basePath` Next.js, fixé au build) :
+   racine en production, `/<id-demande>/` en preview (F02, F09).
+7. **CI** : build, lint, typage, tests unitaires, vérification que les
+   migrations sont additives (voir RG-01.2), contrôle des clés de traduction
+   manquantes pour les langues actives.
 
-## 5. User stories
+## 5. Évolutions du schéma de données
+
+- **RG-01.2** — Une demande **ne modifie jamais une table existante**. Si elle
+  doit changer une table ou en créer une, elle crée la table dans un **schéma
+  SQL propre à la demande** : `d<id-demande>.<table>` (ex. `d123.orders`).
+- Lorsque la table remplace une version existante, la migration **recopie les
+  données** de la version courante dans la nouvelle.
+- Le code publié pointe vers la nouvelle version ; **l'ancienne table reste
+  intacte**.
+- **Rollback** = redéployer la version précédente du code, qui lit toujours
+  l'ancienne table. Les données saisies entre-temps dans la nouvelle version
+  sont **perdues** (accepté — voir README § Rollback).
+- Les anciennes versions de tables sont **supprimées manuellement par l'équipe
+  tech**.
+- La CI refuse toute migration contenant `ALTER` ou `DROP` sur une table
+  existante hors du schéma de la demande.
+
+## 6. User stories
 
 - **US-01.1** — En tant qu'équipe tech, je veux créer une nouvelle application
   client à partir du template et obtenir une application qui build, passe la CI
@@ -96,28 +118,30 @@ Les tests unitaires front (Vitest) sont placés à côté des composants
 - **US-01.4** — En tant que développeur de l'équipe tech, je veux lancer
   l'application en local avec une seule commande (`docker compose up`).
 
-## 6. Règles de gestion
+## 7. Règles de gestion
 
-- **RG-01.1** — Tout nouveau module doit suivre la structure du module de
-  référence (couches Domain / Application / Infrastructure / Api / Web).
-- **RG-01.2** — Toute migration doit avoir un Down fonctionnel ; la CI applique
-  Up puis Down puis Up.
-- **RG-01.3** — Tout texte affiché doit passer par l'i18n ; la CI échoue si une
-  clé manque dans une langue active.
+- **RG-01.1** — Tout nouveau module suit la structure du module de référence
+  (domain / application / infrastructure / présentation).
+- **RG-01.2** — Évolutions de schéma additives, dans un schéma SQL par demande
+  (section 5).
+- **RG-01.3** — Tout texte affiché passe par l'i18n ; la CI échoue si une clé
+  manque dans une langue active.
 - **RG-01.4** — Toute fonctionnalité livrée par un agent comprend des tests
-  unitaires back et/ou front et au moins un test E2E de son parcours principal.
-- **RG-01.5** — Le dossier `src/Services/` n'est pas modifiable par les agents
-  (voir F03 et F15).
+  unitaires et au moins un test E2E de son parcours principal.
+- **RG-01.5** — Le dossier `src/server/services/` n'est pas modifiable par les
+  agents (F03, F15).
 - **RG-01.6** — Le code est écrit en anglais ; US et ADR dans la langue du
   créateur à l'origine de la demande.
+- **RG-01.7** — Aucun accès base de données ni secret côté navigateur : tout
+  passe par le serveur Next.js.
 
-## 7. Critères d'acceptation
+## 8. Critères d'acceptation
 
 ```gherkin
 Scénario: Création d'une application depuis le template
   Étant donné un nouveau dépôt créé à partir du template
   Quand la CI s'exécute sur la branche principale
-  Alors le build, le lint, les tests unitaires et la vérification des migrations passent
+  Alors le build, le lint, le typage, les tests unitaires et les contrôles de migration passent
 
 Scénario: Démarrage local
   Étant donné un poste avec Docker
@@ -126,7 +150,7 @@ Scénario: Démarrage local
 
 Scénario: Une seule URL par environnement
   Quand l'image Docker est déployée
-  Alors l'API et la SPA sont servies par le même conteneur sur la même URL
+  Alors le front et le back sont servis par le même conteneur sur la même URL
 
 Scénario: Traduction manquante
   Étant donné un client dont les langues actives sont FR et NL
@@ -139,15 +163,21 @@ Scénario: Langue non active
   Quand un texte n'est pas traduit en EN
   Alors la CI passe
 
-Scénario: Migration non réversible
-  Étant donné une migration dont le Down échoue
+Scénario: Migration destructive refusée
+  Étant donné une migration qui modifie une table existante hors du schéma de la demande
   Quand la CI s'exécute
   Alors la CI échoue
+
+Scénario: Nouvelle version de table
+  Étant donné la table "dbo.orders" existante
+  Et une demande 123 qui ajoute une colonne aux commandes
+  Quand la migration de la demande s'applique
+  Alors la table "d123.orders" est créée avec les données de "dbo.orders" et la nouvelle colonne
+  Et "dbo.orders" est inchangée
 ```
 
-## 8. Hors périmètre
+## 9. Hors périmètre
 
-- Tests d'intégration back avec base réelle (non retenus pour le MVP).
-- Thème graphique personnalisé par client (logo, couleurs) — à challenger avec
-  F04.
+- Tests d'intégration avec base réelle (non retenus pour le MVP).
+- Thème graphique personnalisé par client (logo, couleurs).
 - Contenu de la couche services (F03), authentification (F02), chat (F05).

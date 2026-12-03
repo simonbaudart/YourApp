@@ -60,7 +60,7 @@ Code) écrit le code, le teste et le livre.
   (nouveaux modules, écrans, fonctionnalités).
 - Il n'y a pas de catalogue de multiples applications par client.
 - **Démarrage d'un client : template socle.** Toute nouvelle application part
-  d'un dépôt modèle .NET / React déjà prêt : Clean Architecture, SSO Entra ID,
+  d'un dépôt modèle TypeScript / Next.js déjà prêt : Clean Architecture, SSO Entra ID,
   layout, panneau chat créateur, CI/CD et environnements de preview. L'agent
   construit ensuite par-dessus.
 - **Demandes simultanées : oui.** Plusieurs créateurs peuvent lancer des
@@ -176,11 +176,11 @@ suivantes sont remplies :
 
 - La preview (et l'agent pendant le développement) accède aux **données de
   production en lecture seule**.
-- Les données nouvelles ou modifiées par la feature sont écrites dans des
-  **tables temporaires préfixées par l'identifiant de la feature**, dans la
-  base de l'application (ex. `f123_commandes`).
-- Ces tables sont supprimées à l'abandon de la branche ; au merge, elles sont
-  remplacées par la migration définitive du schéma.
+- Les tables nouvelles ou modifiées par la demande sont créées dans un
+  **schéma SQL propre à la demande** (`d<id>.<table>`, ex. `d123.orders`), dans
+  la base de l'application. Une demande **ne modifie jamais une table
+  existante** (voir F01).
+- Le schéma est supprimé à l'abandon de la demande.
 
 ### 3.8 Rollback
 
@@ -188,9 +188,15 @@ suivantes sont remplies :
   clic depuis le panneau chat *(post-MVP ; en MVP, rollback par l'équipe
   tech — voir section 7)*.
 - **L'équipe technique** peut également déclencher un rollback.
-- **Migrations réversibles obligatoires** : toute migration de base de données
-  fournit un script de retour (down), testé par la CI. Le rollback d'une
-  version restaure donc aussi le schéma.
+- **Évolutions de schéma additives** : une demande crée ses tables dans son
+  propre schéma SQL (`d<id>.<table>`) et ne modifie jamais les tables
+  existantes. Un rollback consiste à **redéployer la version précédente du
+  code**, qui lit toujours les anciennes tables, restées intactes.
+- Les données saisies dans les nouvelles tables entre la publication et le
+  rollback sont **perdues** ; les utilisateurs en sont **informés par une
+  pastille** sur les écrans concernés (voir F05).
+- Les anciennes versions de tables sont supprimées **manuellement par l'équipe
+  tech**.
 
 ### 3.9 Services backend et connecteurs
 
@@ -274,13 +280,16 @@ précis pour servir de spécification exécutable.
 
 ### 5.2 Moteur de l'agent embarqué
 
-- L'agent qui code dans le produit est construit avec le **Claude Agent SDK**
-  (le harness de Claude Code en librairie : outils fichiers, bash, sous-agents,
-  hooks, permissions), **hébergé par nous**.
+- L'agent qui code dans le produit est construit avec le **Claude Agent SDK
+  (TypeScript)** (le harness de Claude Code en librairie : outils fichiers,
+  bash, sous-agents, hooks, permissions), **hébergé par nous**.
+- **Exception : le Cadrage tourne dans l'application.** L'agent Analyste
+  s'exécute dans le serveur Next.js (Agent SDK TS), pour des échanges en
+  **temps réel** (streaming) avec le créateur pendant la clarification.
 - Choix motivé par la proximité avec la Factory d'agents existante (même
   harness que Claude Code, réutilisation des pratiques et configurations).
-- **Exécution : GitHub Actions.** Chaque étape de traitement d'une demande
-  s'exécute dans un workflow GitHub Actions sur le dépôt du client
+- **Exécution : GitHub Actions** (hors Cadrage). Les étapes Réalisation et
+  Publication s'exécutent dans un workflow GitHub Actions sur le dépôt du client
   (déclenché depuis le panneau chat de l'application).
 - **Déclenchement et suivi (V1) : token + polling.** L'application déclenche les
   workflows avec un token GitHub et interroge régulièrement leur statut pour
@@ -291,7 +300,7 @@ précis pour servir de spécification exécutable.
 
   | Workflow | Jobs | Se termine par |
   |----------|------|----------------|
-  | **1. Cadrage** | Analyste / PO | Spec à valider par le créateur |
+  | **1. Cadrage** *(dans l'app, pas dans GitHub Actions)* | Analyste / PO | Spec validée par le créateur → création de la branche et lancement de la Réalisation |
   | **2. Réalisation** | Architecte → Développeur + testeur → Reviewer → déploiement de la preview | Preview à tester (ou supervision technique si ADR) |
   | **3. Publication** | Finaliser → merge → déploiement en production | Version publiée |
 
@@ -323,7 +332,8 @@ précis pour servir de spécification exécutable.
   client**, via une **clé API fournie par le client**.
 - La consommation est donc facturée directement au client par Anthropic.
 - La clé est saisie à l'onboarding et stockée en **secret GitHub Actions** du
-  dépôt du client ; elle n'est jamais exposée à l'application.
+  dépôt du client, ainsi qu'en **secret d'hébergement de l'application** (pour
+  l'agent Analyste embarqué). Elle n'est jamais exposée au navigateur.
 - **Pas de plafond de dépense côté application** : les limites se règlent dans
   la console Anthropic du client.
 - **Modèle et effort par agent** : un fichier de configuration dans le dépôt
@@ -354,10 +364,12 @@ précis pour servir de spécification exécutable.
 
 | Couche | Technologie |
 |--------|-------------|
-| Backend | **.NET (C#)**, ASP.NET Core, Clean Architecture, EF Core |
-| Frontend | **React + TypeScript + Vite**, **MUI** |
-| Base de données | **SQL Server** (Azure SQL possible selon l'hébergement) |
-| Déploiement | SPA servie par l'API : **un conteneur, une URL** par environnement |
+| Langage | **TypeScript full-stack** |
+| Framework | **Next.js** (App Router), Clean Architecture dans `src/server/` |
+| UI | **React + MUI** |
+| Base de données | **SQL Server**, ORM **Prisma**, schéma SQL par demande |
+| Agents | **Claude Agent SDK (TypeScript)** |
+| Déploiement | **Un conteneur, une URL** par environnement |
 
 ## 6. Questions ouvertes
 
@@ -384,13 +396,13 @@ technique prévue.
 
 | ID | Feature | Résumé | Dépend de | Statut spec |
 |----|---------|--------|-----------|-------------|
-| F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle .NET / React (MUI) en Clean Architecture, SPA servie par l'API, Azure SQL, module CRUD de référence | — | ✅ Spécifiée |
+| F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle Next.js / TypeScript (MUI) en Clean Architecture, SQL Server + Prisma, schéma par demande, module CRUD de référence | — | ✅ Spécifiée |
 | F02 | [Authentification & rôles](docs/features/F02-authentification-roles.md) | SSO Entra ID (tenant client), groupes Utilisateurs / Créateurs, écrans réservés par groupe, previews en sous-chemin | F01 | ✅ Spécifiée |
 | F03 | [Couche services & connecteur pilote](docs/features/F03-couche-services-connecteur-pilote.md) | Base SQL Server du client en lecture directe, vues autorisées + catalogue dans le dépôt | F01 | ✅ Spécifiée |
 | F04 | [Onboarding d'un client](docs/features/F04-onboarding-client.md) | Procédure manuelle documentée : VM client, runner, reverse proxy, SQL en conteneur, sauvegardes | F01, F02, F03 | ✅ Spécifiée |
 | F05 | Panneau chat créateur | UI du chat, historique, statuts, notifications in-app | F01, F02 | 🔲 À spécifier |
 | F06 | Orchestration des demandes | Modèle « demande », déclenchement des workflows (token), suivi par polling | F05 | 🔲 À spécifier |
-| F07 | Phase Cadrage | Agent Analyste : clarification, US Markdown, validation de la spec | F06 | 🔲 À spécifier |
+| F07 | Phase Cadrage | Agent Analyste **embarqué dans l'app** (Agent SDK TS, streaming) : clarification, US Markdown, validation de la spec | F05 | 🔲 À spécifier |
 | F08 | Phase Réalisation | Architecte (ADR), Développeur + testeur, Reviewer, CI | F07 | 🔲 À spécifier |
 | F09 | Environnements de preview | Déploiement par branche, tables temporaires préfixées, destruction | F08 | 🔲 À spécifier |
 | F10 | Sélecteur d'environnement / de branche | Bascule prod ↔ previews, chat lié à la branche, affinage | F09 | 🔲 À spécifier |
@@ -432,3 +444,4 @@ technique prévue.
 | 18 | 2026-12-03 | Spec F02 Authentification & rôles |
 | 19 | 2026-12-03 | Spec F03 Couche services ; hébergement Docker sur VM (pas forcément Azure), runner auto-hébergé |
 | 20 | 2026-12-03 | Spec F04 Onboarding : procédure manuelle, VM client en réseau interne, sauvegardes par nous |
+| 21 | 2026-12-03 | **Révision de stack** : TypeScript / Next.js, Prisma, schéma SQL par demande, Cadrage dans l'app |

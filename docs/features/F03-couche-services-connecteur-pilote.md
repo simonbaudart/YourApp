@@ -26,12 +26,12 @@ autorisées**.
 ## 3. Structure
 
 ```
-src/Services/                       # Propriété de l'équipe tech — lecture seule pour les agents
-├── Abstractions/                   # Interfaces exposées aux couches Application
-│   └── IExternalSqlReader.cs       # Service générique de lecture
-├── Connectors/
-│   └── ClientSql/                  # Connecteur pilote
-│       ├── ClientSqlReader.cs      # Implémentation (requêtes paramétrées, contrôle du périmètre)
+src/server/services/                # Propriété de l'équipe tech — lecture seule pour les agents
+├── abstractions/                   # Interfaces exposées à la couche application
+│   └── external-sql-reader.ts      # Service générique de lecture
+├── connectors/
+│   └── client-sql/                 # Connecteur pilote (driver SQL Server)
+│       ├── client-sql-reader.ts    # Implémentation (requêtes paramétrées, contrôle du périmètre)
 │       └── catalog.yml             # Catalogue des vues autorisées
 └── README.md                       # Mode d'emploi de la couche services pour les agents
 ```

@@ -53,7 +53,7 @@ dépôt client), structuré en étapes cochables.
 3. Créer les secrets GitHub Actions : clé API Claude, token GitHub de
    l'application (F06).
 4. Configurer la protection de la branche principale et `CODEOWNERS`
-   (`src/Services/`, `.github/`, catalogue → équipe tech).
+   (`src/server/services/`, `.github/`, catalogue → équipe tech).
 5. Enregistrer le runner auto-hébergé de la VM sur le dépôt.
 
 ### 4.3 Côté VM
@@ -66,7 +66,8 @@ dépôt client), structuré en étapes cochables.
 4. Démarrer le **conteneur SQL Server** de l'application (volume persistant).
 5. Configurer les secrets d'hébergement : chaîne de connexion de la base de
    l'app, chaîne de connexion en lecture seule de la base source,
-   configuration Entra ID.
+   configuration Entra ID, clé API Claude (agent Analyste embarqué), token
+   GitHub de l'application.
 6. Mettre en place la **sauvegarde** (voir 5).
 
 ### 4.4 Catalogue et premier déploiement

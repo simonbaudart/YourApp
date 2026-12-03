@@ -72,9 +72,9 @@ mais dans la configuration de l'hébergement.
 - **RG-02.6** — Les environnements de preview utilisent la **même app
   registration** que la production ; la session SSO est partagée entre
   production et previews.
-- **RG-02.7** — L'application (SPA et API) doit fonctionner sous un
-  **chemin de base configurable** (racine en production, `/<id-feature>/` en
-  preview).
+- **RG-02.7** — L'application doit fonctionner sous un **chemin de base
+  configurable** (`basePath` Next.js, fixé au build : racine en production,
+  `/<id-demande>/` en preview).
 
 ## 6. Critères d'acceptation
 
