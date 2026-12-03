@@ -134,7 +134,23 @@ suivantes sont remplies :
 - Le créateur y teste la modification avant de la publier.
 - L'environnement est détruit après merge ou abandon de la branche.
 
-### 3.8 Services backend et connecteurs
+#### Données en preview et pendant le développement
+
+- La preview (et l'agent pendant le développement) accède aux **données de
+  production en lecture seule**.
+- Les données nouvelles ou modifiées par la feature sont écrites dans des
+  **tables temporaires préfixées par l'identifiant de la feature**, dans la
+  base de l'application (ex. `f123_commandes`).
+- Ces tables sont supprimées à l'abandon de la branche ; au merge, elles sont
+  remplacées par la migration définitive du schéma.
+
+### 3.8 Rollback
+
+- Après publication, **le créateur peut revenir à la version précédente** en un
+  clic depuis le panneau chat.
+- **L'équipe technique** peut également déclencher un rollback.
+
+### 3.9 Services backend et connecteurs
 
 - Les services (connecteurs ERP et autres systèmes, logique métier
   réutilisable) sont une **couche de code dans le dépôt de l'application**, et
@@ -150,7 +166,7 @@ suivantes sont remplies :
   l'agent **crée une demande à destination de l'équipe technique** au lieu de
   l'implémenter lui-même.
 
-### 3.9 Escalade vers l'équipe technique
+### 3.10 Escalade vers l'équipe technique
 
 Toutes les interactions avec l'équipe technique passent par **GitHub**, sur le
 dépôt de l'application du client :
@@ -160,28 +176,36 @@ dépôt de l'application du client :
 | Service / connecteur manquant | **GitHub Issue** créée par l'agent (besoin, contexte, demande d'origine). |
 | ADR à superviser | **Demande de review sur la Pull Request** de la feature branch, adressée à un superviseur technique. |
 
-### 3.10 Données
+### 3.11 Données
 
 - Chaque application dispose de sa **propre base de données**, en complément des
   données lues / écrites dans l'ERP et les autres systèmes via les connecteurs.
 - Une modification du schéma de données est un ajout technique (voir 3.6) :
   elle passe par un ADR et une supervision technique.
 
-### 3.11 Langues
+### 3.12 Langues
 
 L'application générée et le panneau chat créateur supportent le **français**,
 le **néerlandais** et l'**anglais**.
 
-### 3.12 Types d'applications générées
+### 3.13 Types d'applications générées
 
 - **Applications métier (CRUD)** : gestion de données, formulaires, listes,
   tableaux de bord.
 - Alimentées par des **connecteurs** (ERP et autres systèmes) fournis par
   l'équipe technique.
 
-## 4. Hors périmètre
+## 4. Hors périmètre (V1)
 
-_À définir._
+- **Applications mobiles natives** (iOS / Android). Le web responsive reste
+  possible.
+- **Applications publiques / B2C** : uniquement des applications internes pour
+  les employés du client.
+- **Mode hors-ligne.**
+- **Console multi-clients** (back-office Wavenet centralisé) : en V1, le suivi
+  passe par GitHub (issues, PR).
+- **Plusieurs applications par client.**
+- **Modification de la couche services par l'agent.**
 
 ## 5. Contraintes techniques & non fonctionnelles
 
@@ -198,8 +222,9 @@ précis pour servir de spécification exécutable.
   hooks, permissions), **hébergé par nous**.
 - Choix motivé par la proximité avec la Factory d'agents existante (même
   harness que Claude Code, réutilisation des pratiques et configurations).
-- Conséquence : nous hébergeons l'exécution de l'agent et son espace de
-  travail (sandbox par demande, accès au dépôt de l'application).
+- **Exécution : GitHub Actions.** Chaque étape de traitement d'une demande
+  s'exécute dans un workflow GitHub Actions sur le dépôt du client
+  (déclenché depuis le panneau chat de l'application).
 
 ### 5.3 Isolation des clients
 
@@ -235,7 +260,30 @@ précis pour servir de spécification exécutable.
 
 ## 6. Questions ouvertes
 
-_À définir._
+Points identifiés, à trancher dans les prochaines itérations :
+
+1. **Écritures vers l'ERP en preview** : la preview lit la prod en lecture
+   seule ; comment tester une fonctionnalité qui écrit dans l'ERP (mock du
+   connecteur, ERP de test, écriture bloquée) ?
+2. **Rollback et schéma de données** : comment revenir en arrière quand la
+   version publiée contenait une migration de base de données ?
+3. **Déclenchement des workflows** : comment l'application déclenche-t-elle les
+   workflows GitHub Actions (GitHub App, token, `workflow_dispatch`) et
+   remonte-t-elle l'avancement dans le chat ?
+4. **Durée des runs** : limites de durée des jobs GitHub Actions, découpage du
+   flux en étapes, reprise après échec.
+5. **Clé API Claude du client** : stockage (secrets GitHub ?), rotation, choix
+   du modèle et du niveau d'effort par agent, plafond de dépense.
+6. **Mapping des rôles Entra ID** : groupes de sécurité ou rôles d'application ?
+7. **Traçabilité** : journal d'audit (qui a demandé quoi, quelle spec, quelle
+   PR, qui a publié).
+8. **Sécurité de l'agent** : protection contre l'injection de prompt (via les
+   données de prod ou les demandes), secrets accessibles dans le runner,
+   périmètre des permissions de l'agent dans le dépôt.
+9. **Notifications** : comment le créateur est prévenu (spec à valider, preview
+   prête, demande de supervision en attente) lorsqu'il n'est pas dans l'app.
+10. **Supervision technique** : SLA de l'équipe tech sur les issues et reviews
+    d'ADR, et comportement du flux en attendant.
 
 ## Journal des itérations
 
@@ -249,3 +297,4 @@ _À définir._
 | 5 | 2026-12-03 | Couche services en lecture seule, stack .NET/React, chat intégré, flux clarification → spec → review |
 | 6 | 2026-12-03 | Suite d'agents, escalade GitHub, SSO Entra ID, clé API client |
 | 7 | 2026-12-03 | Template socle, demandes parallèles, client pilote, langues |
+| 8 | 2026-12-03 | Exécution GitHub Actions, données de preview, rollback, hors périmètre |
