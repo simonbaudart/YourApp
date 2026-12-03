@@ -230,7 +230,8 @@ dépôt de l'application du client :
 ### 3.12 Langues
 
 L'application générée et le panneau chat créateur supportent le **français**,
-le **néerlandais** et l'**anglais**.
+le **néerlandais** et l'**anglais**. **Chaque client choisit ses langues
+actives** à l'onboarding ; seules celles-ci sont exigées (voir F01).
 
 ### 3.13 Types d'applications générées
 
@@ -341,8 +342,10 @@ précis pour servir de spécification exécutable.
 
 | Couche | Technologie |
 |--------|-------------|
-| Backend | **.NET (C#)**, Clean Architecture |
-| Frontend | **React** |
+| Backend | **.NET (C#)**, ASP.NET Core, Clean Architecture, EF Core |
+| Frontend | **React + TypeScript + Vite**, **MUI** |
+| Base de données | **Azure SQL / SQL Server** |
+| Déploiement | SPA servie par l'API : **un conteneur, une URL** par environnement |
 
 ## 6. Questions ouvertes
 
@@ -369,7 +372,7 @@ technique prévue.
 
 | ID | Feature | Résumé | Dépend de | Statut spec |
 |----|---------|--------|-----------|-------------|
-| F01 | Template socle | Dépôt modèle .NET / React en Clean Architecture, i18n FR/NL/EN, Docker, CI | — | 🔲 À spécifier |
+| F01 | [Template socle](docs/features/F01-template-socle.md) | Dépôt modèle .NET / React (MUI) en Clean Architecture, SPA servie par l'API, Azure SQL, module CRUD de référence | — | ✅ Spécifiée |
 | F02 | Authentification & rôles | SSO Entra ID, rôle créateur via groupe de sécurité | F01 | 🔲 À spécifier |
 | F03 | Couche services & connecteur pilote | Structure de la couche services, premier connecteur : **base SQL existante** du client, en lecture seule | F01 | 🔲 À spécifier |
 | F04 | Onboarding d'un client | Création du dépôt depuis le template, secrets, infra de prod, configuration | F01 | 🔲 À spécifier |
@@ -413,3 +416,4 @@ technique prévue.
 | 14 | 2026-12-03 | Workflows par phase (Cadrage / Réalisation / Publication), pas de SLA en V1 |
 | 15 | 2026-12-03 | Proposition de découpage du MVP en 15 features |
 | 16 | 2026-12-03 | Challenge du découpage : F12/F13 post-MVP, critère de succès, connecteur SQL, specs par fichier |
+| 17 | 2026-12-03 | Spec F01 Template socle |
